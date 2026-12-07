@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Added the `semanticTokensRefresh` feature for hydrust server `v0.9.0`. The server asks VS Code to fetch semantic tokens again after a Python file changes, so `_target_` colours follow the Python definition. The extension sets the `hydrust.supports.semanticTokensRefresh` context key from it.
+- Added the `semanticTokensRefresh` feature for hydrust server `v0.9.0`.
 
 ## [0.2.2]
 
