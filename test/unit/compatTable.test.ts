@@ -182,7 +182,7 @@ describe('buildCompatReport in fallback mode', () => {
 
     it('says nothing about a version new enough for everything', () => {
         const report = buildCompatReport({
-            version: v(0, 8, 0),
+            version: v(0, 9, 0),
             configuredSettings: SETTING_COMPAT.map((entry) => entry.configKey),
             configuredRules: RULE_COMPAT.map((entry) => entry.code),
         });
@@ -276,6 +276,17 @@ describe('buildCompatReport in fallback mode', () => {
         ]);
         expect(report.unsupportedRules.map((entry) => entry.name)).toEqual(['invalid-argument-type']);
         expect(report.unsupportedRules[0].reason).toContain('added in hydrust v0.8.0');
+    });
+
+    it('reports missing-value on a server older than v0.9.0', () => {
+        const report = buildCompatReport({
+            version: v(0, 8, 0),
+            configuredSettings: ['disabledRules'],
+            configuredRules: ['invalid-argument-type', 'missing-value'],
+        });
+
+        expect(report.unsupportedRules.map((entry) => entry.name)).toEqual(['missing-value']);
+        expect(report.unsupportedRules[0].reason).toContain('added in hydrust v0.9.0');
     });
 
     it('stays quiet about a renamed rule that was rewritten instead', () => {

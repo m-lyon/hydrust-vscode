@@ -75,7 +75,7 @@
         },
         "hydrust.disabledRules": {
           "default": [],
-          "markdownDescription": "List of diagnostic rules to disable.\n\n_(requires hydrust v0.2.0 or later; the `invalid-hydra-parameter`, `parameter-already-assigned` and `too-many-positional-arguments` rules require v0.3.0 or later, `positional-only-parameter` requires v0.6.0 or later, `yaml-syntax-error` requires v0.7.0 or later, and `invalid-argument-type` requires v0.8.0 or later)_",
+          "markdownDescription": "List of diagnostic rules to disable.\n\n_(requires hydrust v0.2.0 or later; the `invalid-hydra-parameter`, `parameter-already-assigned` and `too-many-positional-arguments` rules require v0.3.0 or later, `positional-only-parameter` requires v0.6.0 or later, `yaml-syntax-error` requires v0.7.0 or later, `invalid-argument-type` requires v0.8.0 or later, and `missing-value` requires v0.9.0 or later)_",
           "scope": "resource",
           "items": {
             "type": "string",
@@ -89,7 +89,8 @@
               "too-many-positional-arguments",
               "positional-only-parameter",
               "yaml-syntax-error",
-              "invalid-argument-type"
+              "invalid-argument-type",
+              "missing-value"
             ]
           },
           "type": "array"

@@ -1,5 +1,9 @@
 # Change Log
 
+## [Unreleased]
+
+- Added `missing-value` to the rules accepted by `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, as a hint, an OmegaConf MISSING value (`???`) that an override must supply.
+
 ## [0.2.2]
 
 - Added `invalid-argument-type` to the rules accepted by `hydrust.disabledRules`, for hydrust server `v0.8.0`. It reports a config value whose type the `_target_`'s parameter does not accept.

@@ -352,6 +352,11 @@ export const RULE_COMPAT: readonly RuleCompat[] = [
         since: ver(0, 8, 0),
         evidence: 'Not accepted by any released tag. Added in hydra-lsp PR #106 (src/rules.rs, InvalidArgumentType), slated for v0.8.0.',
     },
+    {
+        code: 'missing-value',
+        since: ver(0, 9, 0),
+        evidence: 'Not accepted by any released tag. Added on the hydra-lsp feat/missing-value-rule branch for issue #113 (src/rules.rs, MissingValue), slated for v0.9.0.',
+    },
 ];
 
 /** Optional server behaviours the extension may want to branch on. */
