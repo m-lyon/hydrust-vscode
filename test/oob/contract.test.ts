@@ -26,6 +26,7 @@ import {
     FEATURE_COMPAT,
     FEATURE_DIAGNOSTIC_REFRESH,
     FEATURE_PULL_DIAGNOSTICS,
+    FEATURE_SEMANTIC_TOKENS_REFRESH,
     FEATURE_WATCHED_FILES,
     HydrustCapabilities,
     RULE_COMPAT,
@@ -272,7 +273,12 @@ describe('feature negotiation', () => {
 
         expect(block.features).toBeDefined();
         expect([...block.features!].sort()).toEqual(
-            [FEATURE_DIAGNOSTIC_REFRESH, FEATURE_PULL_DIAGNOSTICS, FEATURE_WATCHED_FILES].sort()
+            [
+                FEATURE_DIAGNOSTIC_REFRESH,
+                FEATURE_PULL_DIAGNOSTICS,
+                FEATURE_SEMANTIC_TOKENS_REFRESH,
+                FEATURE_WATCHED_FILES,
+            ].sort()
         );
 
         const report = buildCompatReport({
@@ -286,6 +292,7 @@ describe('feature negotiation', () => {
             [FEATURE_PULL_DIAGNOSTICS]: true,
             [FEATURE_WATCHED_FILES]: true,
             [FEATURE_DIAGNOSTIC_REFRESH]: true,
+            [FEATURE_SEMANTIC_TOKENS_REFRESH]: true,
         });
     });
 
@@ -309,6 +316,7 @@ describe('feature negotiation', () => {
             [FEATURE_PULL_DIAGNOSTICS]: false,
             [FEATURE_WATCHED_FILES]: false,
             [FEATURE_DIAGNOSTIC_REFRESH]: false,
+            [FEATURE_SEMANTIC_TOKENS_REFRESH]: false,
         });
     });
 

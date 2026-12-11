@@ -10,6 +10,7 @@ import {
     FEATURE_COMPAT,
     FEATURE_DIAGNOSTIC_REFRESH,
     FEATURE_PULL_DIAGNOSTICS,
+    FEATURE_SEMANTIC_TOKENS_REFRESH,
     FEATURE_WATCHED_FILES,
     MINIMUM_SERVER_VERSION,
     RULE_COMPAT,
@@ -158,11 +159,12 @@ describe('the table itself', () => {
         expect(isAtLeast(ASSUMED_PRE_NEGOTIATION_VERSION, CAPABILITY_NEGOTIATION_VERSION)).toBe(false);
     });
 
-    it('lists the three feature names the extension branches on', () => {
+    it('lists the four feature names the extension branches on', () => {
         expect(FEATURE_COMPAT.map((entry) => entry.name)).toEqual([
             FEATURE_PULL_DIAGNOSTICS,
             FEATURE_WATCHED_FILES,
             FEATURE_DIAGNOSTIC_REFRESH,
+            FEATURE_SEMANTIC_TOKENS_REFRESH,
         ]);
     });
 });
@@ -334,6 +336,7 @@ describe('buildCompatReport in fallback mode', () => {
             [FEATURE_PULL_DIAGNOSTICS]: false,
             [FEATURE_WATCHED_FILES]: false,
             [FEATURE_DIAGNOSTIC_REFRESH]: false,
+            [FEATURE_SEMANTIC_TOKENS_REFRESH]: false,
         });
 
         const modern = buildCompatReport({ version: v(0, 4, 0), configuredSettings: [], configuredRules: [] });
@@ -430,6 +433,7 @@ describe('buildCompatReport in authoritative mode', () => {
             [FEATURE_PULL_DIAGNOSTICS]: false,
             [FEATURE_WATCHED_FILES]: true,
             [FEATURE_DIAGNOSTIC_REFRESH]: false,
+            [FEATURE_SEMANTIC_TOKENS_REFRESH]: false,
         });
     });
 

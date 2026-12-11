@@ -25,6 +25,7 @@ import {
     FEATURE_COMPAT,
     FEATURE_DIAGNOSTIC_REFRESH,
     FEATURE_PULL_DIAGNOSTICS,
+    FEATURE_SEMANTIC_TOKENS_REFRESH,
     FEATURE_WATCHED_FILES,
     RULE_COMPAT,
     SETTING_COMPAT,
@@ -309,6 +310,7 @@ const FEATURE_MARKERS: Record<string, string[]> = {
     [FEATURE_PULL_DIAGNOSTICS]: ['diagnostic_provider'],
     [FEATURE_WATCHED_FILES]: ['did_change_watched_files'],
     [FEATURE_DIAGNOSTIC_REFRESH]: ['workspace_diagnostic_refresh'],
+    [FEATURE_SEMANTIC_TOKENS_REFRESH]: ['semantic_tokens_refresh'],
 };
 
 describe('FEATURE_COMPAT', () => {

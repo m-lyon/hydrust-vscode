@@ -384,6 +384,7 @@ export const RULE_COMPAT: readonly RuleCompat[] = [
 export const FEATURE_PULL_DIAGNOSTICS = 'pullDiagnostics';
 export const FEATURE_WATCHED_FILES = 'watchedFiles';
 export const FEATURE_DIAGNOSTIC_REFRESH = 'diagnosticRefresh';
+export const FEATURE_SEMANTIC_TOKENS_REFRESH = 'semanticTokensRefresh';
 
 /** A server behaviour and the release that introduced it. */
 export interface FeatureCompat {
@@ -432,6 +433,11 @@ export const FEATURE_COMPAT: readonly FeatureCompat[] = [
         name: FEATURE_DIAGNOSTIC_REFRESH,
         since: ver(0, 4, 0),
         evidence: 'The server sends workspace/diagnostic/refresh after a watched Python file changes. Nothing like it exists in any released tag, which has no file watching at all. New in v0.4.0.',
+    },
+    {
+        name: FEATURE_SEMANTIC_TOKENS_REFRESH,
+        since: ver(0, 9, 0),
+        evidence: 'Not in any released tag. The server sends workspace/semanticTokens/refresh after a watched Python file changes, because a _target_ token type now comes from the resolved definition. Added in hydra-lsp PR #126 (src/outbox.rs, semantic_tokens_refresh), slated for v0.9.0.',
     },
 ];
 
