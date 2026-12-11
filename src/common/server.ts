@@ -303,7 +303,7 @@ export async function startServer(
     const compat = await ServerCompat.beforeLaunch(
         binary,
         serverId,
-        settings.disabledRules,
+        [...new Set([...settings.disabledRules, ...Object.keys(settings.rules)])],
         projectRoot,
         context,
         probe

@@ -11,6 +11,7 @@ import {
     FEATURE_COMPAT,
     HydrustCapabilities,
     MINIMUM_SERVER_VERSION,
+    RULE_LEVELS,
     RuleRewrite,
     SETTING_COMPAT,
     ServerSource,
@@ -294,6 +295,8 @@ export class ServerCompat {
      * guess was missing would look handled when it was not.
      */
     private appliedRewrites: RuleRewrite[] = [];
+    /** See CompatInput.foldedRuleLevels; kept for the same reason as appliedRewrites. */
+    private foldedRuleLevels: string[] | undefined;
 
     private constructor(
         readonly binary: ResolvedBinary,
@@ -323,7 +326,7 @@ export class ServerCompat {
     static async beforeLaunch(
         binary: ResolvedBinary,
         serverId: string,
-        disabledRules: string[],
+        configuredRules: string[],
         projectRoot: string | undefined,
         context: vscode.ExtensionContext,
         probe: ProbeOptions = {}
@@ -341,8 +344,8 @@ export class ServerCompat {
         if (!version) {
             logger.warn(
                 `Could not determine the ${DISPLAY_NAME} version before launch. ` +
-                'Assuming the least capable behaviour: no optional features, and the ' +
-                'settings payload will be sent exactly as configured.'
+                'Assuming the least capable behaviour: no optional features, no rule renames, ' +
+                `and only the "off" entries of ${serverId}.rules sent, through disabledRules.`
             );
         } else if (!isAtLeast(version, MINIMUM_SERVER_VERSION)) {
             logger.warn(
@@ -351,31 +354,45 @@ export class ServerCompat {
             );
         }
 
-        return new ServerCompat(binary, serverId, configuredSettings, disabledRules, version);
+        return new ServerCompat(binary, serverId, configuredSettings, configuredRules, version);
     }
 
     /**
      * Adjust the `initializationOptions.settings` payload for this server.
      *
-     * Currently this only renames diagnostic rules that the target server spells
-     * differently. Nothing is changed when the version is unknown.
+     * Reduces `rules` and `disabledRules` to the one key this server reads, and
+     * renames diagnostic rules that the target server spells differently. See
+     * transformSettingsPayload.
      *
-     * The renames that were made are kept, because they are the only record of
-     * what the server was really sent once the version turns out to be
-     * something other than the pre-launch guess.
+     * The renames and the folded levels are kept, because they are the only
+     * record of what the server was really sent once the version turns out to
+     * be something other than the pre-launch guess.
      */
     transformSettings(payload: Record<string, unknown>): Record<string, unknown> {
-        const { payload: next, rewrites, droppedRules } = transformSettingsPayload(payload, this.version);
+        const {
+            payload: next,
+            rewrites,
+            droppedRules,
+            droppedLevels,
+            foldedRuleLevels,
+        } = transformSettingsPayload(payload, this.version);
         this.appliedRewrites = rewrites;
+        this.foldedRuleLevels = foldedRuleLevels;
         for (const dropped of droppedRules) {
             logger.warn(
                 `Ignoring ${this.serverId}.disabledRules entry ${JSON.stringify(dropped)}: ` +
                 'rule codes have to be strings.'
             );
         }
+        for (const code of droppedLevels) {
+            logger.warn(
+                `Ignoring ${this.serverId}.rules entry '${code}': the level has to be one of ` +
+                `${RULE_LEVELS.map((level) => `"${level}"`).join(', ')}.`
+            );
+        }
         for (const rewrite of rewrites) {
             logger.info(
-                `Sending disabled rule '${rewrite.from}' as '${rewrite.to}': that is what ` +
+                `Sending rule '${rewrite.from}' as '${rewrite.to}': that is what ` +
                 `${DISPLAY_NAME} ${this.versionLabel} calls it.`
             );
         }
@@ -431,6 +448,7 @@ export class ServerCompat {
             configuredSettings: this.configuredSettings,
             configuredRules: this.configuredRules,
             appliedRuleRewrites: this.appliedRewrites,
+            foldedRuleLevels: this.foldedRuleLevels,
             pullDiagnosticsAdvertised: advertisesPullDiagnostics(initializeResult),
         });
 
@@ -451,7 +469,7 @@ export class ServerCompat {
             logger.warn(`${this.serverId}.${entry.name} has no effect: ${entry.reason}`);
         }
         for (const entry of this.report.unsupportedRules) {
-            logger.warn(`Disabled rule '${entry.name}' has no effect: ${entry.reason}`);
+            logger.warn(`Rule '${entry.name}' has no effect: ${entry.reason}`);
         }
         for (const feature of Object.entries(this.report.features)) {
             logger.debug(`Feature ${formatFeature(feature)}`);
@@ -468,7 +486,7 @@ export class ServerCompat {
         return this.report.unsupportedSettings;
     }
 
-    /** Rule codes the user listed that this server ignores. */
+    /** Rule codes the user configured that this server ignores. */
     get unsupportedRules(): readonly UnsupportedEntry[] {
         return this.report.unsupportedRules;
     }
@@ -501,7 +519,7 @@ export class ServerCompat {
             }
         }
         if (this.report.unsupportedRules.length > 0) {
-            lines.push('Disabled rules this server ignores:');
+            lines.push('Rules this server ignores:');
             for (const entry of this.report.unsupportedRules) {
                 lines.push(`  ${entry.name} — ${entry.reason}`);
             }

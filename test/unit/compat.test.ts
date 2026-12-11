@@ -461,6 +461,70 @@ describe('afterLaunch writing the real version back to the cache', () => {
         expect(compat.unsupportedRules).toEqual([]);
     });
 
+    it('sends only the off levels to an unidentified server, and says so once it is known', async () => {
+        configure(settingChanged('rules', {}, { 'unknown-argument': 'warning', 'missing-value': 'off' }));
+        const file = writeUnrunnableFile('silent-server');
+
+        const compat = await ServerCompat.beforeLaunch(
+            binary(file),
+            SERVER_ID,
+            ['unknown-argument', 'missing-value'],
+            undefined,
+            asExtensionContext(context)
+        );
+        expect(
+            compat.transformSettings({
+                disabledRules: [],
+                rules: { 'unknown-argument': 'warning', 'missing-value': 'off' },
+            })
+        ).toEqual({ disabledRules: ['missing-value'] });
+
+        await compat.afterLaunch(
+            initializeResult({
+                version: '0.9.0',
+                hydrust: {
+                    protocolVersion: 1,
+                    supportedSettings: ['disabledRules', 'rules'],
+                    supportedRules: ['unknown-argument', 'missing-value'],
+                    features: [],
+                },
+            }),
+            asExtensionContext(context)
+        );
+
+        expect(compat.unsupportedSettings.map((entry) => entry.name)).toEqual(['rules']);
+        expect(compat.unsupportedSettings[0].reason).toContain("'unknown-argument'");
+        expect(compat.unsupportedSettings[0].reason).toContain('Restarting');
+        expect(stub.logs.some((line) => line.startsWith('warn:') && line.includes('hydrust.rules'))).toBe(true);
+    });
+
+    it('sends rules to a server remembered as v0.9.0', async () => {
+        configure(settingChanged('rules', {}, { 'unknown-argument': 'warning' }));
+        const file = writeUnrunnableFile('silent-server');
+        stub.globalState.set(PROBE_CACHE_KEY, { [fingerprintOf(file)]: 'v0.9.0' });
+
+        const compat = await ServerCompat.beforeLaunch(
+            binary(file),
+            SERVER_ID,
+            ['unknown-argument'],
+            undefined,
+            asExtensionContext(context)
+        );
+        expect(
+            compat.transformSettings({
+                disabledRules: ['missing-value'],
+                rules: { 'unknown-argument': 'warning', 'missing-value': 'loud' },
+            })
+        ).toEqual({ rules: { 'missing-value': 'off', 'unknown-argument': 'warning' } });
+        expect(
+            stub.logs.some((line) => line.startsWith('warn:') && line.includes("hydrust.rules entry 'missing-value'"))
+        ).toBe(true);
+
+        await compat.afterLaunch(initializeResult({ version: '0.9.0' }), asExtensionContext(context));
+
+        expect(compat.unsupportedSettings).toEqual([]);
+    });
+
     it('overwrites a remembered version that turned out to be wrong', async () => {
         const file = writeUnrunnableFile('silent-server');
         const fingerprint = fingerprintOf(file);

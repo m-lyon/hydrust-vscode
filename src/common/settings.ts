@@ -9,6 +9,7 @@ export interface ExtensionSettings {
     importStrategy: 'fromEnvironment' | 'useBundled';
     serverVersion: string;
     disabledRules: string[];
+    rules: Record<string, string>;
     enableHover: boolean;
     enableCompletion: boolean;
     enableSignatureHelp: boolean;
@@ -43,6 +44,7 @@ export function getExtensionSettings(serverId: string, projectRoot?: string): Ex
         importStrategy: config.get<'fromEnvironment' | 'useBundled'>('importStrategy', 'fromEnvironment'),
         serverVersion: config.get<string>('serverVersion', 'latest'),
         disabledRules: config.get<string[]>('disabledRules', []),
+        rules: config.get<Record<string, string>>('rules', {}),
         enableHover: config.get<boolean>('enableHover', true),
         enableCompletion: config.get<boolean>('enableCompletion', true),
         enableSignatureHelp: config.get<boolean>('enableSignatureHelp', true),
@@ -60,7 +62,7 @@ export function getExtensionSettings(serverId: string, projectRoot?: string): Ex
  */
 export function checkIfConfigurationChanged(e: vscode.ConfigurationChangeEvent, serverId: string): boolean {
     const sections = [
-        'serverPath', 'pythonInterpreterPath', 'importStrategy', 'serverVersion', 'disabledRules',
+        'serverPath', 'pythonInterpreterPath', 'importStrategy', 'serverVersion', 'disabledRules', 'rules',
         'enableHover', 'enableCompletion', 'enableSignatureHelp',
         'enableGotoDefinition', 'enableSemanticTokens', 'enableDiagnostics',
         'numThreads', 'defaultConvert', 'defaultRecursive', 'developerMode',

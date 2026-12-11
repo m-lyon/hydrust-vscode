@@ -11,6 +11,7 @@ function settings(overrides: Partial<ExtensionSettings> = {}): ExtensionSettings
         importStrategy: 'fromEnvironment',
         serverVersion: 'latest',
         disabledRules: [],
+        rules: {},
         enableHover: true,
         enableCompletion: true,
         enableSignatureHelp: true,
@@ -47,6 +48,12 @@ describe('buildInitializationSettings', () => {
             enableSemanticTokens: false,
             enableDiagnostics: false,
         });
+    });
+
+    it('sends the rule levels for transformSettingsPayload to reduce', () => {
+        const payload = buildInitializationSettings(settings({ rules: { 'missing-value': 'error' } }));
+
+        expect(payload).toMatchObject({ rules: { 'missing-value': 'error' } });
     });
 
     it('sends the convert and recursive defaults', () => {
@@ -100,6 +107,7 @@ describe('buildInitializationSettings', () => {
             'enableSignatureHelp',
             'numThreads',
             'pythonInterpreter',
+            'rules',
         ]);
     });
 });

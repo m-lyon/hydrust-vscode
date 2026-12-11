@@ -16,6 +16,7 @@ export function buildInitializationSettings(settings: ExtensionSettings): Record
     return {
         pythonInterpreter: settings.interpreter ? settings.interpreter : undefined,
         disabledRules: settings.disabledRules,
+        rules: settings.rules,
         enableHover: settings.enableHover,
         enableCompletion: settings.enableCompletion,
         enableSignatureHelp: settings.enableSignatureHelp,

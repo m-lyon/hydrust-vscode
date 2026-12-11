@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 
-- Added `missing-value` to the rules accepted by `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, as a hint, an OmegaConf MISSING value (`???`) that an override must supply.
+- Added `missing-value` to the rules accepted by `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at information severity, an OmegaConf MISSING value (`???`) that an override must supply.
+- Added `hydrust.rules`, which sets each diagnostic rule to `error`, `warning`, `information`, `hint` or `off`, for hydrust server `v0.9.0`; an older server only applies its `off` entries, and the log says so. `hydrust.disabledRules` still works but is deprecated in favour of it, and an entry in `hydrust.rules` wins over it. Added the `kwargs-argument` rule code, for the "passed via **kwargs" hint.
 
 ## [0.2.2]
 
