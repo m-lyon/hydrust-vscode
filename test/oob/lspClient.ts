@@ -176,6 +176,8 @@ export const ALL_CAPABILITIES: Record<string, unknown> = {
         didChangeWatchedFiles: { dynamicRegistration: true, relativePatternSupport: true },
         // Refresh: the server can nudge us to re-pull.
         diagnostic: { refreshSupport: true },
+        // Refresh: the server can nudge us to re-request semantic tokens.
+        semanticTokens: { refreshSupport: true },
     },
 };
 

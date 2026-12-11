@@ -756,6 +756,7 @@ describe('the setContext keys', () => {
         expect(contexts.get('hydrust.supports.watchedFiles')).toBe(true);
         expect(contexts.get('hydrust.supports.pullDiagnostics')).toBe(false);
         expect(contexts.get('hydrust.supports.diagnosticRefresh')).toBe(false);
+        expect(contexts.get('hydrust.supports.semanticTokensRefresh')).toBe(false);
     });
 
     it('publishes feature names the extension has never heard of', async () => {
