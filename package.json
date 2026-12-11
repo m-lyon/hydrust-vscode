@@ -75,7 +75,8 @@
         },
         "hydrust.disabledRules": {
           "default": [],
-          "markdownDescription": "List of diagnostic rules to disable.\n\n_(requires hydrust v0.2.0 or later; the `invalid-hydra-parameter`, `parameter-already-assigned` and `too-many-positional-arguments` rules require v0.3.0 or later, `positional-only-parameter` requires v0.6.0 or later, `yaml-syntax-error` requires v0.7.0 or later, and `invalid-argument-type` requires v0.8.0 or later)_",
+          "markdownDescription": "List of diagnostic rules to disable.\n\n_(requires hydrust v0.2.0 or later; the `invalid-hydra-parameter`, `parameter-already-assigned` and `too-many-positional-arguments` rules require v0.3.0 or later, `positional-only-parameter` requires v0.6.0 or later, `yaml-syntax-error` requires v0.7.0 or later, `invalid-argument-type` requires v0.8.0 or later, and `missing-value` and `kwargs-argument` require v0.9.0 or later)_",
+          "markdownDeprecationMessage": "Use `#hydrust.rules#` instead, e.g. `\"missing-value\": \"off\"`.",
           "scope": "resource",
           "items": {
             "type": "string",
@@ -89,10 +90,153 @@
               "too-many-positional-arguments",
               "positional-only-parameter",
               "yaml-syntax-error",
-              "invalid-argument-type"
+              "invalid-argument-type",
+              "missing-value",
+              "kwargs-argument"
             ]
           },
           "type": "array"
+        },
+        "hydrust.rules": {
+          "default": {},
+          "markdownDescription": "The severity of each diagnostic rule: `error`, `warning`, `information`, `hint`, or `off` to turn it off. A rule not listed here keeps its default. An entry here takes precedence over `#hydrust.disabledRules#` for its rule.\n\n_(requires hydrust v0.9.0 or later; an older server only applies the `off` entries)_",
+          "scope": "resource",
+          "type": "object",
+          "properties": {
+            "missing-argument": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "A required parameter has no value. Default: `error`."
+            },
+            "unknown-argument": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "A key is not a parameter of the target. Default: `error`."
+            },
+            "unresolved-reference": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "The `_target_` module resolves but the symbol in it does not. Default: `error`."
+            },
+            "unresolved-import": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "The `_target_` module cannot be found. Default: `error`."
+            },
+            "invalid-hydra-parameter": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "A Hydra keyword such as `_target_`, `_args_` or `_convert_` has an invalid value. Default: `error`."
+            },
+            "parameter-already-assigned": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "A parameter is passed both through `_args_` and by name. Default: `error`."
+            },
+            "too-many-positional-arguments": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "`_args_` has more entries than the target takes. Default: `error`."
+            },
+            "positional-only-parameter": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "A positional-only parameter is passed by name. Default: `error`."
+            },
+            "yaml-syntax-error": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "The file is not valid YAML. Default: `error`."
+            },
+            "invalid-argument-type": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "A value does not match the parameter's type. Default: `error`."
+            },
+            "missing-value": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "An OmegaConf MISSING value (`???`) that an override must supply. Default: `information`."
+            },
+            "kwargs-argument": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "A key that is not a named parameter will be passed via `**kwargs`. Default: `hint`."
+            }
+          },
+          "additionalProperties": false
         },
         "hydrust.numThreads": {
           "default": 0,

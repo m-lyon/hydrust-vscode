@@ -14,6 +14,7 @@ import {
     FEATURE_WATCHED_FILES,
     MINIMUM_SERVER_VERSION,
     RULE_COMPAT,
+    RULE_LEVELS,
     SERVER_ARGS,
     SETTING_COMPAT,
     ServerVersion,
@@ -184,7 +185,7 @@ describe('buildCompatReport in fallback mode', () => {
 
     it('says nothing about a version new enough for everything', () => {
         const report = buildCompatReport({
-            version: v(0, 8, 0),
+            version: v(0, 9, 0),
             configuredSettings: SETTING_COMPAT.map((entry) => entry.configKey),
             configuredRules: RULE_COMPAT.map((entry) => entry.code),
         });
@@ -278,6 +279,17 @@ describe('buildCompatReport in fallback mode', () => {
         ]);
         expect(report.unsupportedRules.map((entry) => entry.name)).toEqual(['invalid-argument-type']);
         expect(report.unsupportedRules[0].reason).toContain('added in hydrust v0.8.0');
+    });
+
+    it('reports missing-value on a server older than v0.9.0', () => {
+        const report = buildCompatReport({
+            version: v(0, 8, 0),
+            configuredSettings: ['disabledRules'],
+            configuredRules: ['invalid-argument-type', 'missing-value'],
+        });
+
+        expect(report.unsupportedRules.map((entry) => entry.name)).toEqual(['missing-value']);
+        expect(report.unsupportedRules[0].reason).toContain('added in hydrust v0.9.0');
     });
 
     it('stays quiet about a renamed rule that was rewritten instead', () => {
@@ -575,8 +587,8 @@ describe('transformSettingsPayload', () => {
     });
 
     it('copes with a missing or wrongly-typed disabledRules value', () => {
-        expect(transformSettingsPayload({ enableHover: true }, v(0, 2, 0)).rewrites).toEqual([]);
-        expect(transformSettingsPayload({ disabledRules: 'oops' }, v(0, 2, 0)).payload.disabledRules).toBe('oops');
+        expect(transformSettingsPayload({ enableHover: true }, v(0, 2, 0)).payload).toEqual({ enableHover: true });
+        expect(transformSettingsPayload({ disabledRules: 'oops' }, v(0, 2, 0)).payload.disabledRules).toEqual([]);
         expect(transformSettingsPayload({ disabledRules: undefined }, v(0, 2, 0)).rewrites).toEqual([]);
     });
 
@@ -608,6 +620,171 @@ describe('transformSettingsPayload', () => {
 
         expect(result.payload.disabledRules).toEqual(['missing-argument']);
         expect(result.droppedRules).toEqual([42]);
+    });
+
+    describe('rule levels', () => {
+        const payload = {
+            enableHover: true,
+            disabledRules: ['missing-argument', 'unknown-argument', 'missing-value'],
+            rules: { 'unknown-argument': 'warning', 'missing-value': 'off', 'yaml-syntax-error': 'off', 'kwargs-argument': 'hint' },
+        };
+
+        it('sends a v0.9.0 server rules alone, with the disabled rules folded in as off', () => {
+            const result = transformSettingsPayload(payload, v(0, 9, 0));
+
+            expect(result.payload).toEqual({
+                enableHover: true,
+                rules: {
+                    'missing-argument': 'off',
+                    'unknown-argument': 'warning',
+                    'missing-value': 'off',
+                    'yaml-syntax-error': 'off',
+                    'kwargs-argument': 'hint',
+                },
+            });
+            expect(result.foldedRuleLevels).toBeUndefined();
+        });
+
+        it('sends an older server disabledRules alone, with exactly the codes that end up off', () => {
+            const result = transformSettingsPayload(payload, v(0, 8, 0));
+
+            // unknown-argument has a level in rules, so the legacy entry no
+            // longer turns it off; yaml-syntax-error is off through rules.
+            expect(result.payload).toEqual({
+                enableHover: true,
+                disabledRules: ['missing-argument', 'missing-value', 'yaml-syntax-error'],
+            });
+            expect(result.foldedRuleLevels).toEqual(['unknown-argument', 'kwargs-argument']);
+        });
+
+        it('treats an unknown version as an old server', () => {
+            const result = transformSettingsPayload(payload, undefined);
+
+            expect(result.payload).toEqual({
+                enableHover: true,
+                disabledRules: ['missing-argument', 'missing-value', 'yaml-syntax-error'],
+            });
+            expect(result.foldedRuleLevels).toEqual(['unknown-argument', 'kwargs-argument']);
+        });
+
+        it('lets an entry in rules win over disabledRules for its code', () => {
+            const reenabled = { disabledRules: ['unknown-argument'], rules: { 'unknown-argument': 'error' } };
+
+            expect(transformSettingsPayload(reenabled, v(0, 9, 0)).payload).toEqual({
+                rules: { 'unknown-argument': 'error' },
+            });
+            expect(transformSettingsPayload(reenabled, v(0, 8, 0)).payload).toEqual({ disabledRules: [] });
+        });
+
+        it('renames the codes in rules for a server that spells them differently', () => {
+            const result = transformSettingsPayload(
+                { disabledRules: [], rules: { 'invalid-hydra-parameter': 'off', 'unknown-argument': 'off' } },
+                v(0, 2, 0)
+            );
+
+            expect(result.payload).toEqual({ disabledRules: ['invalid-target', 'unknown-argument'] });
+            expect(result.rewrites).toEqual([{ from: 'invalid-hydra-parameter', to: 'invalid-target' }]);
+        });
+
+        it('drops and reports a level the server does not accept', () => {
+            const result = transformSettingsPayload(
+                { rules: { 'missing-value': 'error', 'unknown-argument': 'loud', 'missing-argument': 3 } },
+                v(0, 9, 0)
+            );
+
+            expect(result.payload).toEqual({ rules: { 'missing-value': 'error' } });
+            expect(result.droppedLevels).toEqual(['unknown-argument', 'missing-argument']);
+        });
+    });
+});
+
+describe('buildCompatReport for rule levels', () => {
+    it('says only the off entries were applied on a server older than v0.9.0', () => {
+        const report = buildCompatReport({
+            version: v(0, 8, 0),
+            configuredSettings: ['rules'],
+            configuredRules: ['unknown-argument'],
+            foldedRuleLevels: ['unknown-argument'],
+        });
+
+        expect(report.unsupportedSettings.map((entry) => entry.name)).toEqual(['rules']);
+        expect(report.unsupportedSettings[0].reason).toContain('v0.9.0 or later');
+        expect(report.unsupportedSettings[0].reason).toContain('"off" entries');
+        expect(report.unsupportedSettings[0].reason).toContain("'unknown-argument'");
+        expect(report.unsupportedRules).toEqual([]);
+    });
+
+    it('says the same when the server describes itself without rules', () => {
+        const report = buildCompatReport({
+            version: v(0, 8, 0),
+            capabilities: { supportedSettings: ['disabledRules'], supportedRules: ['unknown-argument'] },
+            configuredSettings: ['rules'],
+            configuredRules: ['unknown-argument'],
+            foldedRuleLevels: ['unknown-argument'],
+        });
+
+        expect(report.unsupportedSettings[0].reason).toContain('"off" entries');
+    });
+
+    it('says nothing when every entry was off and went through disabledRules', () => {
+        const report = buildCompatReport({
+            version: v(0, 8, 0),
+            configuredSettings: ['rules'],
+            configuredRules: ['unknown-argument'],
+            foldedRuleLevels: [],
+        });
+
+        expect(report.unsupportedSettings).toEqual([]);
+    });
+
+    it('asks for a restart when the version was not known in time for a new server', () => {
+        const report = buildCompatReport({
+            version: v(0, 9, 0),
+            capabilities: { supportedSettings: ['disabledRules', 'rules'], supportedRules: ['missing-value'] },
+            configuredSettings: ['rules'],
+            configuredRules: ['missing-value'],
+            foldedRuleLevels: ['missing-value'],
+        });
+
+        expect(report.unsupportedSettings.map((entry) => entry.name)).toEqual(['rules']);
+        expect(report.unsupportedSettings[0].reason).toContain('Restarting');
+    });
+
+    it('treats the codes in rules as configured rules', () => {
+        const report = buildCompatReport({
+            version: v(0, 8, 0),
+            configuredSettings: ['rules'],
+            configuredRules: ['missing-value', 'kwargs-argument'],
+            foldedRuleLevels: [],
+        });
+
+        expect(report.unsupportedRules.map((entry) => entry.name)).toEqual(['missing-value', 'kwargs-argument']);
+    });
+
+    it('says rules does nothing on a server that reads neither key', () => {
+        const report = buildCompatReport({
+            version: v(0, 1, 0),
+            configuredSettings: ['rules'],
+            configuredRules: [],
+            foldedRuleLevels: [],
+        });
+
+        expect(report.unsupportedSettings.map((entry) => entry.name)).toEqual(['rules']);
+        expect(report.unsupportedSettings[0].reason).toContain('v0.9.0');
+    });
+});
+
+describe('package.json', () => {
+    const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../package.json'), 'utf8'));
+    const properties = manifest.contributes.configuration.properties;
+
+    it('offers a level for every rule code in hydrust.rules, and every code in disabledRules', () => {
+        const codes = RULE_COMPAT.map((entry) => entry.code);
+        expect(Object.keys(properties['hydrust.rules'].properties)).toEqual(codes);
+        expect(properties['hydrust.disabledRules'].items.enum).toEqual(codes);
+        for (const rule of Object.values(properties['hydrust.rules'].properties) as { enum: string[] }[]) {
+            expect(rule.enum).toEqual(RULE_LEVELS);
+        }
     });
 });
 

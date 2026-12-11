@@ -222,7 +222,7 @@ describe('the capability block the server really sends', () => {
         expect(
             extra,
             `The server accepts these rule codes that the extension never offers: ${extra.join(', ')}. ` +
-            'Add them to RULE_COMPAT and the hydrust.disabledRules enum.'
+            'Add them to RULE_COMPAT, the hydrust.disabledRules enum and the hydrust.rules properties.'
         ).toEqual([]);
     });
 });

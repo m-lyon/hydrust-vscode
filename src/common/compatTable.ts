@@ -185,6 +185,16 @@ export const CAPABILITY_NEGOTIATION_VERSION: ServerVersion = ver(0, 4, 0);
  */
 export const ASSUMED_PRE_NEGOTIATION_VERSION: ServerVersion = ver(0, 3, 0);
 
+/**
+ * First release that reads the `rules` setting, a level for each rule code.
+ * An older server only takes `disabledRules`, so only the `"off"` levels can
+ * reach it.
+ */
+export const RULE_LEVELS_VERSION: ServerVersion = ver(0, 9, 0);
+
+/** The levels the `rules` setting accepts for a rule code. */
+export const RULE_LEVELS: readonly string[] = ['error', 'warning', 'information', 'hint', 'off'];
+
 /** A setting the extension puts into `initializationOptions.settings`. */
 export interface SettingCompat {
     /** Key inside `initializationOptions.settings`. */
@@ -273,9 +283,15 @@ export const SETTING_COMPAT: readonly SettingCompat[] = [
         since: ver(0, 8, 0),
         evidence: 'Not read by any released tag. First read in hydra-lsp PR #106 (src/backend/capabilities.rs, Settings::from_json), slated for v0.8.0.',
     },
+    {
+        key: 'rules',
+        configKey: 'rules',
+        since: RULE_LEVELS_VERSION,
+        evidence: 'Not read by any released tag. First read on the hydra-lsp feat/missing-value-rule branch (src/backend/capabilities.rs, Settings::from_json), slated for v0.9.0.',
+    },
 ];
 
-/** A diagnostic rule code that `hydrust.disabledRules` can name. */
+/** A diagnostic rule code that `hydrust.rules` and `hydrust.disabledRules` can name. */
 export interface RuleCompat {
     /** The code as this extension spells it. */
     code: string;
@@ -351,6 +367,16 @@ export const RULE_COMPAT: readonly RuleCompat[] = [
         code: 'invalid-argument-type',
         since: ver(0, 8, 0),
         evidence: 'Not accepted by any released tag. Added in hydra-lsp PR #106 (src/rules.rs, InvalidArgumentType), slated for v0.8.0.',
+    },
+    {
+        code: 'missing-value',
+        since: ver(0, 9, 0),
+        evidence: 'Not accepted by any released tag. Added on the hydra-lsp feat/missing-value-rule branch for issue #113 (src/rules.rs, MissingValue), slated for v0.9.0.',
+    },
+    {
+        code: 'kwargs-argument',
+        since: ver(0, 9, 0),
+        evidence: 'Not accepted by any released tag. Added on the hydra-lsp feat/missing-value-rule branch (src/rules.rs, KwargsArgument), slated for v0.9.0; the hint it names had no code before.',
     },
 ];
 
@@ -508,7 +534,7 @@ export interface CompatInput {
     capabilities?: HydrustCapabilities;
     /** VS Code setting names (without the 'hydrust.' prefix) the user changed. */
     configuredSettings: string[];
-    /** Rule codes the user put in hydrust.disabledRules. */
+    /** Rule codes the user put in hydrust.disabledRules or hydrust.rules. */
     configuredRules: string[];
     /**
      * Renames that were really applied to the payload that was sent.
@@ -521,6 +547,12 @@ export interface CompatInput {
     appliedRuleRewrites?: readonly RuleRewrite[];
     /** True when pull diagnostics were seen in the standard capability field. */
     pullDiagnosticsAdvertised?: boolean;
+    /**
+     * Set when `rules` was sent folded into `disabledRules`, as it is for a
+     * server older than v0.9.0 or unidentified before launch: the codes whose
+     * level other than `"off"` was therefore not sent.
+     */
+    foldedRuleLevels?: readonly string[];
 }
 
 /**
@@ -534,34 +566,68 @@ function findUnsupportedSettings(input: CompatInput, effectiveVersion: ServerVer
         .map((configKey) => SETTING_COMPAT.find((setting) => setting.configKey === configKey))
         .filter((entry): entry is SettingCompat => entry !== undefined);
 
-    if (input.capabilities) {
-        const supported = input.capabilities.supportedSettings;
-        return sent
-            .filter((entry) => supported && !supported.includes(entry.key))
-            .map((entry) => ({
-                name: entry.configKey,
-                reason: `${DISPLAY_NAME} ${versionLabel} reports that it does not read '${entry.key}'.`,
-            }));
-    }
+    /** Why the server does not read `entry`, or undefined when it does. */
+    const unreadReason = (entry: SettingCompat): string | undefined => {
+        if (input.capabilities) {
+            const supported = input.capabilities.supportedSettings;
+            return supported && !supported.includes(entry.key)
+                ? `${DISPLAY_NAME} ${versionLabel} reports that it does not read '${entry.key}'.`
+                : undefined;
+        }
+        if (!entry.since) {
+            return `no released ${DISPLAY_NAME} reads '${entry.key}', so this setting does nothing.`;
+        }
+        if (!isAtLeast(effectiveVersion, entry.since)) {
+            return `needs ${DISPLAY_NAME} ${formatServerVersion(entry.since)} or later; ${versionLabel} ignores it.`;
+        }
+        return undefined;
+    };
 
     const unsupported: UnsupportedEntry[] = [];
     for (const entry of sent) {
-        if (!entry.since) {
-            unsupported.push({
-                name: entry.configKey,
-                reason: `no released ${DISPLAY_NAME} reads '${entry.key}', so this setting does nothing.`,
-            });
-        } else if (!isAtLeast(effectiveVersion, entry.since)) {
-            unsupported.push({
-                name: entry.configKey,
-                reason: `needs ${DISPLAY_NAME} ${formatServerVersion(entry.since)} or later; ${versionLabel} ignores it.`,
-            });
+        const reason =
+            entry.key === 'rules' && input.foldedRuleLevels
+                ? foldedRulesReason(input.foldedRuleLevels, unreadReason, versionLabel)
+                : unreadReason(entry);
+        if (reason) {
+            unsupported.push({ name: entry.configKey, reason });
         }
     }
     return unsupported;
 }
 
-/** Rule codes the user listed in hydrust.disabledRules that the server will not recognise. */
+/**
+ * Why `rules` did not fully apply when it was sent folded into `disabledRules`,
+ * or undefined when every entry was `"off"` and the server reads that list.
+ */
+function foldedRulesReason(
+    foldedRuleLevels: readonly string[],
+    unreadReason: (entry: SettingCompat) => string | undefined,
+    versionLabel: string
+): string | undefined {
+    const setting = (key: string) => SETTING_COMPAT.find((entry) => entry.key === key) as SettingCompat;
+    const rules = setting('rules');
+    const disabledRulesUnread = unreadReason(setting('disabledRules'));
+    if (disabledRulesUnread) {
+        return unreadReason(rules) ?? disabledRulesUnread;
+    }
+    if (foldedRuleLevels.length === 0) {
+        return undefined;
+    }
+    const notApplied = `the levels of ${foldedRuleLevels.map((code) => `'${code}'`).join(', ')} were not applied`;
+    if (!unreadReason(rules)) {
+        return (
+            `the ${DISPLAY_NAME} version was not known in time, so only the "off" entries were sent, ` +
+            `through 'disabledRules', and ${notApplied}. Restarting the server will fix it.`
+        );
+    }
+    return (
+        `levels other than "off" need ${DISPLAY_NAME} ${formatServerVersion(RULE_LEVELS_VERSION)} or later; ` +
+        `${versionLabel} only applied the "off" entries, through 'disabledRules', so ${notApplied}.`
+    );
+}
+
+/** Rule codes the user named in hydrust.disabledRules or hydrust.rules that the server will not recognise. */
 function findUnsupportedRules(input: CompatInput, effectiveVersion: ServerVersion): UnsupportedEntry[] {
     const versionLabel = formatServerVersion(effectiveVersion);
 
@@ -712,27 +778,87 @@ export function transformDisabledRules(
     return { rules: rewritten, rewrites };
 }
 
+/** The `rules` entries whose level is one the server accepts, and the rest. */
+function readRuleLevels(value: unknown): { levels: Record<string, string>; droppedLevels: string[] } {
+    const levels: Record<string, string> = {};
+    const droppedLevels: string[] = [];
+    for (const [code, level] of Object.entries(asRecord(value) ?? {})) {
+        if (typeof level === 'string' && RULE_LEVELS.includes(level)) {
+            levels[code] = level;
+        } else {
+            droppedLevels.push(code);
+        }
+    }
+    return { levels, droppedLevels };
+}
+
+/** What `transformSettingsPayload` produced, and what it had to change to get there. */
+export interface SettingsTransformResult {
+    payload: Record<string, unknown>;
+    rewrites: RuleRewrite[];
+    /** `disabledRules` entries that are not strings. */
+    droppedRules: unknown[];
+    /** `rules` codes whose level is not one of RULE_LEVELS. */
+    droppedLevels: string[];
+    /** See CompatInput.foldedRuleLevels. Undefined when `rules` was sent as it is. */
+    foldedRuleLevels?: string[];
+}
+
 /**
- * Apply every payload adjustment an older server needs.
+ * Apply every payload adjustment the server needs.
  *
- * Anything in `disabledRules` that is not a string is dropped, whether or not a
- * rename also applies, so the server is sent the same list either way. The
- * dropped entries come back so the caller can say what it threw away.
+ * `rules` and `disabledRules` are reduced to the one key the server reads. An
+ * entry in `rules` decides its code; otherwise a code in `disabledRules` is
+ * `"off"`. From v0.9.0 the server is sent `rules` with the `disabledRules`
+ * codes folded in as `"off"`. An older or unidentified server is sent
+ * `disabledRules` with exactly the codes that end up `"off"`: every server
+ * from v0.4.0 answers `--version`, so an unknown version means an old server
+ * or a failed probe, and `afterLaunch` remembers the real version for the next
+ * launch.
+ *
+ * Anything in `disabledRules` that is not a string is dropped, and so is a
+ * `rules` entry whose level is not one the server accepts. The dropped entries
+ * come back so the caller can say what it threw away.
  *
  * Returns a fresh object; the input is left untouched.
  */
 export function transformSettingsPayload(
     payload: Readonly<Record<string, unknown>>,
     version: ServerVersion | undefined
-): { payload: Record<string, unknown>; rewrites: RuleRewrite[]; droppedRules: unknown[] } {
+): SettingsTransformResult {
     const next: Record<string, unknown> = { ...payload };
-    const disabledRules = next.disabledRules;
-    if (!Array.isArray(disabledRules)) {
-        return { payload: next, rewrites: [], droppedRules: [] };
+    if (!('disabledRules' in next) && !('rules' in next)) {
+        return { payload: next, rewrites: [], droppedRules: [], droppedLevels: [] };
     }
-    const codes = disabledRules.filter((entry): entry is string => typeof entry === 'string');
+    const disabledRules = Array.isArray(next.disabledRules) ? next.disabledRules : [];
+    const legacy = disabledRules.filter((entry): entry is string => typeof entry === 'string');
     const droppedRules = disabledRules.filter((entry) => typeof entry !== 'string');
-    const { rules, rewrites } = transformDisabledRules(codes, version);
+    const { levels, droppedLevels } = readRuleLevels(next.rules);
+    delete next.disabledRules;
+    delete next.rules;
+
+    if (version && isAtLeast(version, RULE_LEVELS_VERSION)) {
+        const merged: Record<string, string> = {};
+        for (const code of legacy) {
+            merged[code] = 'off';
+        }
+        Object.assign(merged, levels);
+        const codes = Object.keys(merged);
+        const { rules: sentCodes, rewrites } = transformDisabledRules(codes, version);
+        next.rules = Object.fromEntries(sentCodes.map((code, index) => [code, merged[codes[index]]]));
+        return { payload: next, rewrites, droppedRules, droppedLevels };
+    }
+
+    const off = new Set(legacy.filter((code) => levels[code] === undefined || levels[code] === 'off'));
+    const foldedRuleLevels: string[] = [];
+    for (const [code, level] of Object.entries(levels)) {
+        if (level === 'off') {
+            off.add(code);
+        } else {
+            foldedRuleLevels.push(code);
+        }
+    }
+    const { rules, rewrites } = transformDisabledRules([...off], version);
     next.disabledRules = rules;
-    return { payload: next, rewrites, droppedRules };
+    return { payload: next, rewrites, droppedRules, droppedLevels, foldedRuleLevels };
 }
