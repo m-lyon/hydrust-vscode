@@ -807,19 +807,6 @@ export interface SettingsTransformResult {
 /**
  * Apply every payload adjustment the server needs.
  *
- * `rules` and `disabledRules` are reduced to the one key the server reads. An
- * entry in `rules` decides its code; otherwise a code in `disabledRules` is
- * `"off"`. From v0.9.0 the server is sent `rules` with the `disabledRules`
- * codes folded in as `"off"`. An older or unidentified server is sent
- * `disabledRules` with exactly the codes that end up `"off"`: every server
- * from v0.4.0 answers `--version`, so an unknown version means an old server
- * or a failed probe, and `afterLaunch` remembers the real version for the next
- * launch.
- *
- * Anything in `disabledRules` that is not a string is dropped, and so is a
- * `rules` entry whose level is not one the server accepts. The dropped entries
- * come back so the caller can say what it threw away.
- *
  * Returns a fresh object; the input is left untouched.
  */
 export function transformSettingsPayload(

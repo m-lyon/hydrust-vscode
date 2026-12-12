@@ -222,7 +222,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "An OmegaConf MISSING value (`???`) that an override must supply. Default: `information`."
+              "markdownDescription": "An OmegaConf MISSING value (`???`). Default: `information`."
             },
             "kwargs-argument": {
               "type": "string",
