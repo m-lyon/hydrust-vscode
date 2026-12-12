@@ -30,7 +30,7 @@ Real-time validation of your Hydra configs:
 - Argument values whose type the parameter does not accept
 - `yaml` syntax errors
 
-Individual diagnostic rules can be disabled globally via the `hydrust.disabledRules` setting, or suppressed directly in your `yaml` files using `# hydrust: ignore[...]` comments.
+Set the severity of each diagnostic rule, or turn a rule off, with the `hydrust.rules` setting.
 
 **File-wide suppression** — place ignore comments in the file header (before any `yaml` content) to suppress rules for the entire file:
 
@@ -50,7 +50,7 @@ db:
   host: localhost  # hydrust: ignore[unknown-argument]
 ```
 
-Available rules: `missing-argument`, `unknown-argument`, `unresolved-reference`, `unresolved-import`, `invalid-hydra-parameter`, `parameter-already-assigned`, `too-many-positional-arguments`, `positional-only-parameter`, `yaml-syntax-error`, `invalid-argument-type`.
+Available rules: `missing-argument`, `unknown-argument`, `unresolved-reference`, `unresolved-import`, `invalid-hydra-parameter`, `parameter-already-assigned`, `too-many-positional-arguments`, `positional-only-parameter`, `yaml-syntax-error`, `invalid-argument-type`, `missing-value`, `kwargs-argument`.
 
 #### `_convert_` and `_recursive_` defaults
 

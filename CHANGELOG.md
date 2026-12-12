@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 - Added the `semanticTokensRefresh` feature for hydrust server `v0.9.0`.
+- Added `missing-value` to the rules accepted by `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at information severity, an OmegaConf MISSING value (`???`).
+- Added `kwargs-argument` to the rules accepted by `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at hint severity, a key that is not a named parameter and is passed through `**kwargs`.
+- Added `hydrust.rules`, which sets each diagnostic rule to `error`, `warning`, `information`, `hint` or `off`, for hydrust server `v0.9.0`; an older server only applies its `off` entries, and the log says so.
 
 ## [0.2.2]
 

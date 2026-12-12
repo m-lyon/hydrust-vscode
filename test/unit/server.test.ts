@@ -186,6 +186,7 @@ function settingsFor(binaryPath: string, overrides: Partial<ExtensionSettings> =
         importStrategy: 'fromEnvironment',
         serverVersion: 'latest',
         disabledRules: [],
+        rules: {},
         enableHover: true,
         enableCompletion: true,
         enableSignatureHelp: true,
