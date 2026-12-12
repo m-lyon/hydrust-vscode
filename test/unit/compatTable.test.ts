@@ -319,6 +319,21 @@ describe('buildCompatReport in fallback mode', () => {
         expect(report.unsupportedRules[0].reason).toContain("calls this rule 'invalid-target'");
     });
 
+    it('leaves a renamed rule with a folded level to the rules entry', () => {
+        // A non-"off" level is not sent to a server older than v0.9.0, so the
+        // old name would not help and a restart changes nothing.
+        const report = buildCompatReport({
+            version: v(0, 2, 0),
+            configuredSettings: ['rules'],
+            configuredRules: ['invalid-hydra-parameter'],
+            foldedRuleLevels: ['invalid-hydra-parameter'],
+        });
+
+        expect(report.unsupportedRules).toEqual([]);
+        expect(report.unsupportedSettings.map((entry) => entry.name)).toEqual(['rules']);
+        expect(report.unsupportedSettings[0].reason).toContain("'invalid-hydra-parameter' were not applied");
+    });
+
     it('flags a rule code no server has ever accepted', () => {
         const report = buildCompatReport({
             version: v(0, 3, 0),

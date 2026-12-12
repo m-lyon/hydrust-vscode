@@ -495,7 +495,9 @@ describe('afterLaunch writing the real version back to the cache', () => {
         expect(compat.unsupportedSettings.map((entry) => entry.name)).toEqual(['rules']);
         expect(compat.unsupportedSettings[0].reason).toContain("'unknown-argument'");
         expect(compat.unsupportedSettings[0].reason).toContain('Restarting');
-        expect(stub.logs.some((line) => line.startsWith('warn:') && line.includes('hydrust.rules'))).toBe(true);
+        expect(
+            stub.logs.some((line) => line.startsWith('warn:') && line.includes('hydrust.rules has no effect'))
+        ).toBe(true);
     });
 
     it('sends rules to a server remembered as v0.9.0', async () => {

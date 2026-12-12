@@ -642,6 +642,7 @@ function findUnsupportedRules(input: CompatInput, effectiveVersion: ServerVersio
     }
 
     const rewrittenCodes = new Set((input.appliedRuleRewrites ?? []).map((rewrite) => rewrite.from));
+    const foldedCodes = new Set(input.foldedRuleLevels ?? []);
 
     const unsupported: UnsupportedEntry[] = [];
     for (const code of input.configuredRules) {
@@ -660,6 +661,9 @@ function findUnsupportedRules(input: CompatInput, effectiveVersion: ServerVersio
             if (rewrittenCodes.has(code)) {
                 // The payload really was sent with the older spelling, so the
                 // rule is switched off and there is nothing to report.
+                continue;
+            }
+            if (foldedCodes.has(code)) {
                 continue;
             }
             unsupported.push({
