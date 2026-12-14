@@ -50,7 +50,7 @@ db:
   host: localhost  # hydrust: ignore[unknown-argument]
 ```
 
-Available rules: `missing-argument`, `unknown-argument`, `unresolved-reference`, `unresolved-import`, `invalid-hydra-parameter`, `parameter-already-assigned`, `too-many-positional-arguments`, `positional-only-parameter`, `yaml-syntax-error`, `invalid-argument-type`, `missing-value`, `kwargs-argument`.
+Available rules: `missing-argument`, `unknown-argument`, `unresolved-reference`, `unresolved-import`, `invalid-hydra-parameter`, `parameter-already-assigned`, `too-many-positional-arguments`, `positional-only-parameter`, `yaml-syntax-error`, `invalid-argument-type`, `missing-value`, `kwargs-argument`, `unresolved-default`.
 
 #### `_convert_` and `_recursive_` defaults
 
