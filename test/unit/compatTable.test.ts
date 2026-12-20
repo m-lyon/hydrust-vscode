@@ -828,6 +828,14 @@ describe('package.json', () => {
             expect(rule.enum).toEqual(RULE_LEVELS);
         }
     });
+
+    it('gives the version each rule requires in its hydrust.rules description', () => {
+        for (const { code, since } of RULE_COMPAT) {
+            expect(properties['hydrust.rules'].properties[code].markdownDescription, code).toContain(
+                `_(requires hydrust ${formatServerVersion(since)} or later)_`
+            );
+        }
+    });
 });
 
 describe('parseHydrustCapabilities', () => {

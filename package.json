@@ -75,7 +75,7 @@
         },
         "hydrust.disabledRules": {
           "default": [],
-          "markdownDescription": "List of diagnostic rules to disable.\n\n_(requires hydrust v0.2.0 or later; the `invalid-hydra-parameter`, `parameter-already-assigned` and `too-many-positional-arguments` rules require v0.3.0 or later, `positional-only-parameter` requires v0.6.0 or later, `yaml-syntax-error` requires v0.7.0 or later, `invalid-argument-type` requires v0.8.0 or later, and `missing-value`, `kwargs-argument`, `unresolved-default`, `invalid-launch` and `unsupported-override` require v0.9.0 or later)_",
+          "markdownDescription": "List of diagnostic rules to disable. See `#hydrust.rules#` for what each rule reports and the hydrust version it requires.\n\n_(requires hydrust v0.2.0 or later)_",
           "markdownDeprecationMessage": "Use `#hydrust.rules#` instead, e.g. `\"missing-value\": \"off\"`.",
           "scope": "resource",
           "items": {
@@ -115,7 +115,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "A required parameter has no value. Default: `error`."
+              "markdownDescription": "A required parameter has no value. Default: `error`.\n\n_(requires hydrust v0.2.0 or later)_"
             },
             "unknown-argument": {
               "type": "string",
@@ -126,7 +126,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "A key is not a parameter of the target. Default: `error`."
+              "markdownDescription": "A key is not a parameter of the target. Default: `error`.\n\n_(requires hydrust v0.2.0 or later)_"
             },
             "unresolved-reference": {
               "type": "string",
@@ -137,7 +137,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "The `_target_` module resolves but the symbol in it does not. Default: `error`."
+              "markdownDescription": "The `_target_` module resolves but the symbol in it does not. Default: `error`.\n\n_(requires hydrust v0.2.0 or later)_"
             },
             "unresolved-import": {
               "type": "string",
@@ -148,7 +148,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "The `_target_` module cannot be found. Default: `error`."
+              "markdownDescription": "The `_target_` module cannot be found. Default: `error`.\n\n_(requires hydrust v0.2.0 or later)_"
             },
             "invalid-hydra-parameter": {
               "type": "string",
@@ -159,7 +159,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "A Hydra keyword such as `_target_`, `_args_` or `_convert_` has an invalid value. Default: `error`."
+              "markdownDescription": "A Hydra keyword such as `_target_`, `_args_` or `_convert_` has an invalid value. Default: `error`.\n\n_(requires hydrust v0.3.0 or later)_"
             },
             "parameter-already-assigned": {
               "type": "string",
@@ -170,7 +170,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "A parameter is passed both through `_args_` and by name. Default: `error`."
+              "markdownDescription": "A parameter is passed both through `_args_` and by name. Default: `error`.\n\n_(requires hydrust v0.3.0 or later)_"
             },
             "too-many-positional-arguments": {
               "type": "string",
@@ -181,7 +181,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "`_args_` has more entries than the target takes. Default: `error`."
+              "markdownDescription": "`_args_` has more entries than the target takes. Default: `error`.\n\n_(requires hydrust v0.3.0 or later)_"
             },
             "positional-only-parameter": {
               "type": "string",
@@ -192,7 +192,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "A positional-only parameter is passed by name. Default: `error`."
+              "markdownDescription": "A positional-only parameter is passed by name. Default: `error`.\n\n_(requires hydrust v0.6.0 or later)_"
             },
             "yaml-syntax-error": {
               "type": "string",
@@ -203,7 +203,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "The file is not valid YAML. Default: `error`."
+              "markdownDescription": "The file is not valid YAML. Default: `error`.\n\n_(requires hydrust v0.7.0 or later)_"
             },
             "invalid-argument-type": {
               "type": "string",
@@ -214,7 +214,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "A value does not match the parameter's type. Default: `error`."
+              "markdownDescription": "A value does not match the parameter's type. Default: `error`.\n\n_(requires hydrust v0.8.0 or later)_"
             },
             "missing-value": {
               "type": "string",
@@ -225,7 +225,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "An OmegaConf MISSING value (`???`). Default: `information`."
+              "markdownDescription": "An OmegaConf MISSING value (`???`). Default: `information`.\n\n_(requires hydrust v0.9.0 or later)_"
             },
             "kwargs-argument": {
               "type": "string",
@@ -236,7 +236,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "A key that is not a named parameter will be passed via `**kwargs`. Default: `hint`."
+              "markdownDescription": "A key that is not a named parameter will be passed via `**kwargs`. Default: `hint`.\n\n_(requires hydrust v0.9.0 or later)_"
             },
             "unresolved-default": {
               "type": "string",
@@ -247,7 +247,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "A defaults-list entry selects an option that its config group does not have. The server reports it only for a config that has a runtime context. Default: `warning`."
+              "markdownDescription": "A defaults-list entry selects an option that its config group does not have. The server reports it only for a config that has a runtime context. Default: `warning`.\n\n_(requires hydrust v0.9.0 or later)_"
             },
             "invalid-launch": {
               "type": "string",
@@ -258,7 +258,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "Hydra rejects the launch of a runtime context. The server reports it only for a config that has a runtime context. Default: `error`."
+              "markdownDescription": "Hydra rejects the launch of a runtime context. The server reports it only for a config that has a runtime context. Default: `error`.\n\n_(requires hydrust v0.9.0 or later)_"
             },
             "unsupported-override": {
               "type": "string",
@@ -269,7 +269,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "An override of a runtime context uses a sweep function, such as `range()`. The server does not compose that launch. Default: `information`."
+              "markdownDescription": "An override of a runtime context uses a sweep function, such as `range()`. The server does not compose that launch. Default: `information`.\n\n_(requires hydrust v0.9.0 or later)_"
             }
           },
           "additionalProperties": false
