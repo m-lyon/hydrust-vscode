@@ -110,7 +110,7 @@ Declare a runtime context in one of these ways:
   overrides = ["+experiment=*"]
   ```
 
-  This block gives a runtime context to `conf/config.yaml`, and to each file in `conf/experiment/`, which runs as `+experiment=<file>`.
+  This block gives a runtime context to `conf/config.yaml`, and to each file in `conf/experiment/`, which runs as `+experiment=<file>`. Hydrust checks `conf/config.yaml` once for each of those files.
 
   | Key | Meaning |
   | --- | ------- |
