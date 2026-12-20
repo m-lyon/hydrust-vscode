@@ -90,6 +90,7 @@ Declare a runtime context in one of these ways:
   ```yaml
   # conf/experiment/baseline.yaml
 
+  # @package _global_
   # hydrust: run[-cp .. -cn config +experiment=baseline]
 
   defaults:
