@@ -51,7 +51,7 @@ db:
   host: localhost  # hydrust: ignore[unknown-argument]
 ```
 
-Available rules: `missing-argument`, `unknown-argument`, `unresolved-reference`, `unresolved-import`, `invalid-hydra-parameter`, `parameter-already-assigned`, `too-many-positional-arguments`, `positional-only-parameter`, `yaml-syntax-error`, `invalid-argument-type`, `missing-value`, `kwargs-argument`, `unresolved-default`.
+Available rules: `missing-argument`, `unknown-argument`, `unresolved-reference`, `unresolved-import`, `invalid-hydra-parameter`, `parameter-already-assigned`, `too-many-positional-arguments`, `positional-only-parameter`, `yaml-syntax-error`, `invalid-argument-type`, `missing-value`, `kwargs-argument`, `unresolved-default`, `invalid-launch`, `unsupported-override`.
 
 #### `_convert_` and `_recursive_` defaults
 
@@ -124,6 +124,18 @@ Declare a runtime context in one of these ways:
   Relative paths start at the directory of the project file.
 
 A file can have several runtime contexts: more than one `run` directive, more than one matching `[[context]]` block, or both. Hydrust checks the file in each of them.
+
+With a runtime context, Hydrust composes the launch as Hydra does: it reads the defaults lists, merges the configs and applies the overrides. It reports a launch that Hydra rejects as `invalid-launch`. Common causes:
+
+- An override that changes a config group that no defaults list selects: `experiment=baseline`, when the launch needs `+experiment=baseline`.
+- An `override` entry in a config with no `# @package _global_` header. Hydra looks for the group below the package of that config.
+- An override that selects a config that does not exist: `db=sqlite`, with no `conf/db/sqlite.yaml`.
+
+The diagnostic is on the defaults-list entry that causes the problem, or on the `run` directive when an override causes it. An override from the project file has no position in the config, so its diagnostic is on the first line of the file.
+
+An override with a sweep function, such as `db.port=range(1,5)`, gets `unsupported-override`: Hydrust does not compose that launch.
+
+For now, the argument rules, such as `missing-argument` and `unknown-argument`, still check each file on its own.
 
 ### Signature Help
 

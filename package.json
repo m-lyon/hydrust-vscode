@@ -75,7 +75,7 @@
         },
         "hydrust.disabledRules": {
           "default": [],
-          "markdownDescription": "List of diagnostic rules to disable.\n\n_(requires hydrust v0.2.0 or later; the `invalid-hydra-parameter`, `parameter-already-assigned` and `too-many-positional-arguments` rules require v0.3.0 or later, `positional-only-parameter` requires v0.6.0 or later, `yaml-syntax-error` requires v0.7.0 or later, `invalid-argument-type` requires v0.8.0 or later, and `missing-value`, `kwargs-argument` and `unresolved-default` require v0.9.0 or later)_",
+          "markdownDescription": "List of diagnostic rules to disable.\n\n_(requires hydrust v0.2.0 or later; the `invalid-hydra-parameter`, `parameter-already-assigned` and `too-many-positional-arguments` rules require v0.3.0 or later, `positional-only-parameter` requires v0.6.0 or later, `yaml-syntax-error` requires v0.7.0 or later, `invalid-argument-type` requires v0.8.0 or later, and `missing-value`, `kwargs-argument`, `unresolved-default`, `invalid-launch` and `unsupported-override` require v0.9.0 or later)_",
           "markdownDeprecationMessage": "Use `#hydrust.rules#` instead, e.g. `\"missing-value\": \"off\"`.",
           "scope": "resource",
           "items": {
@@ -93,7 +93,9 @@
               "invalid-argument-type",
               "missing-value",
               "kwargs-argument",
-              "unresolved-default"
+              "unresolved-default",
+              "invalid-launch",
+              "unsupported-override"
             ]
           },
           "type": "array"
@@ -246,6 +248,28 @@
                 "off"
               ],
               "markdownDescription": "A defaults-list entry selects an option that its config group does not have. The server reports it only for a config that has a runtime context. Default: `warning`."
+            },
+            "invalid-launch": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "Hydra rejects the launch of a runtime context. The server reports it only for a config that has a runtime context. Default: `error`."
+            },
+            "unsupported-override": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "An override of a runtime context uses a sweep function, such as `range()`. The server does not compose that launch. Default: `information`."
             }
           },
           "additionalProperties": false
