@@ -6,7 +6,6 @@
 - Added `missing-value` to the rules accepted by `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at information severity, an OmegaConf MISSING value (`???`).
 - Added `kwargs-argument` to the rules accepted by `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at hint severity, a key that is not a named parameter and is passed through `**kwargs`.
 - Added `unresolved-default` to the rules accepted by `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at warning severity, a defaults-list entry that selects an option its config group does not have.
-- The README now describes runtime contexts, for hydrust server `v0.9.0`: the `# hydrust: run[...]` header directive and the project file (`hydrust.toml`, or `[tool.hydrust]` in `pyproject.toml`). The server reports `unresolved-default` only for a config that has a runtime context.
 - Added `hydrust.rules`, which sets each diagnostic rule to `error`, `warning`, `information`, `hint` or `off`, for hydrust server `v0.9.0`; an older server only applies its `off` entries, and the log says so.
 
 ## [0.2.2]

@@ -213,15 +213,14 @@ export interface SettingCompat {
 /**
  * Settings the extension sends, and the release that started reading each one.
  *
- * Checked against every released tag (v0.1.0, v0.1.1, v0.1.2, v0.1.3, v0.1.4,
- * v0.1.5, v0.2.0, v0.3.0) by grepping each key in `src/` at that tag.
+ * Checked against every released tag by grepping each key in `src/` at that tag.
  */
 export const SETTING_COMPAT: readonly SettingCompat[] = [
     {
         key: 'pythonInterpreter',
         configKey: 'pythonInterpreterPath',
         since: ver(0, 1, 0),
-        evidence: 'v0.1.0 src/backend.rs:45 — read in the initialize handler; present unchanged in every later tag (v0.3.0 src/backend.rs:164).',
+        evidence: 'v0.1.0 src/backend.rs:45 — read in the initialize handler; read by every later release.',
     },
     {
         key: 'disabledRules',
@@ -269,25 +268,25 @@ export const SETTING_COMPAT: readonly SettingCompat[] = [
         key: 'numThreads',
         configKey: 'numThreads',
         since: ver(0, 4, 0),
-        evidence: 'Not read by any released tag. First read on the v0.4.0 development branch (src/backend.rs, initialize).',
+        evidence: 'v0.4.0 src/backend.rs:867 — new in v0.4.0, read in the initialize handler.',
     },
     {
         key: 'defaultConvert',
         configKey: 'defaultConvert',
         since: ver(0, 8, 0),
-        evidence: 'Not read by any released tag. First read in hydra-lsp PR #106 (src/backend/capabilities.rs, Settings::from_json), slated for v0.8.0.',
+        evidence: 'v0.8.0 src/backend/capabilities.rs:101 — new in v0.8.0, read in Settings::from_json.',
     },
     {
         key: 'defaultRecursive',
         configKey: 'defaultRecursive',
         since: ver(0, 8, 0),
-        evidence: 'Not read by any released tag. First read in hydra-lsp PR #106 (src/backend/capabilities.rs, Settings::from_json), slated for v0.8.0.',
+        evidence: 'v0.8.0 src/backend/capabilities.rs:107 — new in v0.8.0, read in Settings::from_json.',
     },
     {
         key: 'rules',
         configKey: 'rules',
         since: RULE_LEVELS_VERSION,
-        evidence: 'Not read by any released tag. First read on the hydra-lsp feat/missing-value-rule branch (src/backend/capabilities.rs, Settings::from_json), slated for v0.9.0.',
+        evidence: 'v0.9.0 src/backend/capabilities.rs — new in v0.9.0, read in Settings::from_json.',
     },
 ];
 
@@ -319,22 +318,22 @@ export const RULE_COMPAT: readonly RuleCompat[] = [
     {
         code: 'missing-argument',
         since: ver(0, 2, 0),
-        evidence: 'v0.2.0 src/diagnostics.rs:33 in from_code; still present at v0.3.0 src/diagnostics.rs:40.',
+        evidence: 'v0.2.0 src/diagnostics.rs:33 in from_code; accepted by every later release.',
     },
     {
         code: 'unknown-argument',
         since: ver(0, 2, 0),
-        evidence: 'v0.2.0 src/diagnostics.rs:34; still present at v0.3.0 src/diagnostics.rs:41.',
+        evidence: 'v0.2.0 src/diagnostics.rs:34 in from_code; accepted by every later release.',
     },
     {
         code: 'unresolved-reference',
         since: ver(0, 2, 0),
-        evidence: 'v0.2.0 src/diagnostics.rs:35; still present at v0.3.0 src/diagnostics.rs:42.',
+        evidence: 'v0.2.0 src/diagnostics.rs:35 in from_code; accepted by every later release.',
     },
     {
         code: 'unresolved-import',
         since: ver(0, 2, 0),
-        evidence: 'v0.2.0 src/diagnostics.rs:36; still present at v0.3.0 src/diagnostics.rs:43.',
+        evidence: 'v0.2.0 src/diagnostics.rs:36 in from_code; accepted by every later release.',
     },
     {
         code: 'invalid-hydra-parameter',
@@ -356,32 +355,32 @@ export const RULE_COMPAT: readonly RuleCompat[] = [
     {
         code: 'positional-only-parameter',
         since: ver(0, 6, 0),
-        evidence: 'Not accepted by any released tag. Added on the hydra-lsp feature/builtins-support branch (src/diagnostics.rs:61, PositionalOnlyParameter), slated for v0.6.0.',
+        evidence: 'v0.6.0 src/diagnostics.rs:61 (PositionalOnlyParameter) — new in v0.6.0.',
     },
     {
         code: 'yaml-syntax-error',
         since: ver(0, 7, 0),
-        evidence: 'Not accepted by any released tag. Emitted as a diagnostic code since v0.2.0 but absent from from_code until the hydra-lsp hydrust-source-and-yaml-syntax-rule branch (src/rules.rs, YamlSyntaxError), slated for v0.7.0.',
+        evidence: 'v0.7.0 src/rules.rs:55 (YamlSyntaxError) — a rule since v0.7.0. Every release from v0.1.0 emits it as a diagnostic code, but from_code does not accept it before v0.7.0.',
     },
     {
         code: 'invalid-argument-type',
         since: ver(0, 8, 0),
-        evidence: 'Not accepted by any released tag. Added in hydra-lsp PR #106 (src/rules.rs, InvalidArgumentType), slated for v0.8.0.',
+        evidence: 'v0.8.0 src/rules.rs:56 (InvalidArgumentType) — new in v0.8.0.',
     },
     {
         code: 'missing-value',
         since: ver(0, 9, 0),
-        evidence: 'Not accepted by any released tag. Added on the hydra-lsp feat/missing-value-rule branch for issue #113 (src/rules.rs, MissingValue), slated for v0.9.0.',
+        evidence: 'v0.9.0 src/rules.rs (MissingValue) — new in v0.9.0.',
     },
     {
         code: 'kwargs-argument',
         since: ver(0, 9, 0),
-        evidence: 'Not accepted by any released tag. Added on the hydra-lsp feat/missing-value-rule branch (src/rules.rs, KwargsArgument), slated for v0.9.0; the hint it names had no code before.',
+        evidence: 'v0.9.0 src/rules.rs (KwargsArgument) — new in v0.9.0. Earlier releases emit the same hint without a code.',
     },
     {
         code: 'unresolved-default',
         since: ver(0, 9, 0),
-        evidence: 'Not accepted by any released tag. Added in hydra-lsp PR #146 (feat/hydra-contexts branch, issue #133; src/rules.rs, UnresolvedDefault), slated for v0.9.0.',
+        evidence: 'v0.9.0 src/rules.rs (UnresolvedDefault) — new in v0.9.0.',
     },
 ];
 
@@ -427,22 +426,22 @@ export const FEATURE_COMPAT: readonly FeatureCompat[] = [
     {
         name: FEATURE_PULL_DIAGNOSTICS,
         since: ver(0, 4, 0),
-        evidence: 'No released tag sets diagnostic_provider — v0.1.0 to v0.3.0 push diagnostics only. Added on the v0.4.0 branch at src/backend.rs:884 (interFileDependencies true, workspaceDiagnostics false).',
+        evidence: 'v0.4.0 src/backend.rs:1013 — new in v0.4.0, sets diagnostic_provider (interFileDependencies true, workspaceDiagnostics false). Earlier releases push diagnostics only.',
     },
     {
         name: FEATURE_WATCHED_FILES,
         since: ver(0, 4, 0),
-        evidence: 'No released tag registers a file watcher or handles did_change_watched_files. Added on the v0.4.0 branch: dynamic registration in `initialized` at src/backend.rs:956 and the handler at src/backend.rs:1063.',
+        evidence: 'v0.4.0 src/backend.rs:1097 registers the watcher in `initialized`, and src/backend.rs:1190 handles did_change_watched_files — new in v0.4.0.',
     },
     {
         name: FEATURE_DIAGNOSTIC_REFRESH,
         since: ver(0, 4, 0),
-        evidence: 'The server sends workspace/diagnostic/refresh after a watched Python file changes. Nothing like it exists in any released tag, which has no file watching at all. New in v0.4.0.',
+        evidence: 'v0.4.0 src/backend.rs:1277 — new in v0.4.0, sends workspace/diagnostic/refresh after a watched Python file changes.',
     },
     {
         name: FEATURE_SEMANTIC_TOKENS_REFRESH,
         since: ver(0, 9, 0),
-        evidence: 'Not in any released tag. The server sends workspace/semanticTokens/refresh after a watched Python file changes, because a _target_ token type now comes from the resolved definition. Added in hydra-lsp PR #126 (src/outbox.rs, semantic_tokens_refresh), slated for v0.9.0.',
+        evidence: 'v0.9.0 src/backend/outbox.rs (semantic_tokens_refresh) — new in v0.9.0, sends workspace/semanticTokens/refresh after a watched Python file changes, because a _target_ token type now comes from the resolved definition.',
     },
 ];
 

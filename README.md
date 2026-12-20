@@ -1,6 +1,6 @@
-# Hydrust
+# Hydrust VS Code Extension
 
-A VS Code extension providing intelligent language features for [Hydra](https://hydra.cc/) configuration files. Powered by a fast Rust-based language server.
+A VS Code extension providing intelligent language features for [Hydra](https://hydra.cc/) configuration files. Powered by a fast Rust-based language server [Hydrust](https://github.com/m-lyon/hydra-lsp).
 
 If you use Hydra's `_target_` pattern to instantiate Python objects from `yaml` config files, Hydrust gives you hover documentation, go-to-definition, diagnostics, signature help, and semantic highlighting. Supports the full set of Hydra special keys: `_target_`, `_args_`, `_partial_`, `_convert_`, and `_recursive_`.
 
@@ -29,7 +29,7 @@ Real-time validation of your Hydra configs:
 - Parameters provided both positionally via `_args_` and as keyword arguments
 - Argument values whose type the parameter does not accept
 - `yaml` syntax errors
-- Defaults-list entries that select a config that does not exist, for a file that has a [runtime context](#runtime-contexts)
+- [Defaults List](https://hydra.cc/docs/tutorials/structured_config/defaults/) entries that select a non-existent config, when a [runtime context](#runtime-contexts) is provided
 
 Set the severity of each diagnostic rule, or turn a rule off, with the `hydrust.rules` setting.
 
@@ -70,11 +70,9 @@ Argument types depend on how your code calls `instantiate`. With `_convert_="all
 
 #### Runtime contexts
 
-_(requires hydrust v0.9.0 or later)_
+> _Requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.9.0 or later._
 
-Hydra builds the config your code receives from a primary config, a config search path and overrides. Hydrust calls this the **runtime context** of a launch. The arguments of one `_target_` are often split over several files: a base config sets some of them, and an experiment file sets the rest. A file on its own does not say which launch it is part of. A runtime context tells Hydrust that, so that it checks the file as part of that launch.
-
-With a runtime context, Hydrust reports `unresolved-default`: a defaults-list entry that selects an option its config group does not have. This is a warning. Hydrust does not report it for a file that has no runtime context. Hydrust does not yet merge the files of a launch, so the other rules still check each file on its own.
+Hydra builds the config your code receives from a primary config, a config search path and overrides. Hydrust calls this the **runtime context** of a launch.
 
 The examples below use this layout:
 
@@ -90,18 +88,21 @@ Declare a runtime context in one of these ways:
 - For one file, put a `run` directive in the file header. It takes Hydra's command line arguments: `-cp` (config path), `-cn` (config name), `-cd` (config directory), `--main` and overrides.
 
   ```yaml
+  # conf/experiment/baseline.yaml
+
   # hydrust: run[-cp .. -cn config +experiment=baseline]
 
   defaults:
     - override /db: sqlite  # unresolved-default: `db` has no option `sqlite`
   ```
 
-  This is `conf/experiment/baseline.yaml`. A relative path starts at the directory of the file. The config path comes only from `-cp` or from `--main`, never from the location of the file. The launch must load the file that holds the directive. If it does not, the directive gets an `invalid-hydra-parameter` error.
+  A relative path starts at the directory of the file.
 
 - For many files, add a project file: `hydrust.toml`, or the `[tool.hydrust]` table of `pyproject.toml`. Hydrust looks for it in the workspace folder, then in each parent directory. `hydrust.toml` takes precedence if a directory has both.
 
   ```toml
   # hydrust.toml. In pyproject.toml, write [[tool.hydrust.context]].
+
   [[context]]
   config-path = "conf"
   config-name = "config"
@@ -119,11 +120,9 @@ Declare a runtime context in one of these ways:
   | `overrides` | The overrides of the launch |
   | `exclude` | Files and directories the block does not apply to |
 
-  Relative paths start at the directory of the project file. Hydrust reads a changed project file without a restart. If the project file has an error, such as an unknown key, Hydrust uses no project contexts, and the Hydrust Server output channel shows a warning.
+  Relative paths start at the directory of the project file.
 
 A file can have several runtime contexts: more than one `run` directive, more than one matching `[[context]]` block, or both. Hydrust checks the file in each of them.
-
-See the [hydrust README](https://github.com/m-lyon/hydra-lsp#runtime-context) for the full reference. It also describes `hydrust check call`, which checks one launch from the command line.
 
 ### Signature Help
 
