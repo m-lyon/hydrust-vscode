@@ -381,7 +381,7 @@ export const RULE_COMPAT: readonly RuleCompat[] = [
     {
         code: 'unresolved-default',
         since: ver(0, 9, 0),
-        evidence: 'Not accepted by any released tag. Added on the hydra-lsp feat/hydra-contexts branch for issue #133 (src/rules.rs, UnresolvedDefault), slated for v0.9.0.',
+        evidence: 'Not accepted by any released tag. Added in hydra-lsp PR #146 (feat/hydra-contexts branch, issue #133; src/rules.rs, UnresolvedDefault), slated for v0.9.0.',
     },
 ];
 

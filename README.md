@@ -29,6 +29,7 @@ Real-time validation of your Hydra configs:
 - Parameters provided both positionally via `_args_` and as keyword arguments
 - Argument values whose type the parameter does not accept
 - `yaml` syntax errors
+- Defaults-list entries that select a config that does not exist, for a file that has a [runtime context](#runtime-contexts)
 
 Set the severity of each diagnostic rule, or turn a rule off, with the `hydrust.rules` setting.
 
@@ -66,6 +67,63 @@ Argument types depend on how your code calls `instantiate`. With `_convert_="all
   ```
 
 - For all files, set `hydrust.defaultConvert` and `hydrust.defaultRecursive`.
+
+#### Runtime contexts
+
+_(requires hydrust v0.9.0 or later)_
+
+Hydra builds the config your code receives from a primary config, a config search path and overrides. Hydrust calls this the **runtime context** of a launch. The arguments of one `_target_` are often split over several files: a base config sets some of them, and an experiment file sets the rest. A file on its own does not say which launch it is part of. A runtime context tells Hydrust that, so that it checks the file as part of that launch.
+
+With a runtime context, Hydrust reports `unresolved-default`: a defaults-list entry that selects an option its config group does not have. This is a warning. Hydrust does not report it for a file that has no runtime context. Hydrust does not yet merge the files of a launch, so the other rules still check each file on its own.
+
+The examples below use this layout:
+
+```text
+conf/
+  config.yaml
+  db/mysql.yaml
+  experiment/baseline.yaml
+```
+
+Declare a runtime context in one of these ways:
+
+- For one file, put a `run` directive in the file header. It takes Hydra's command line arguments: `-cp` (config path), `-cn` (config name), `-cd` (config directory), `--main` and overrides.
+
+  ```yaml
+  # hydrust: run[-cp .. -cn config +experiment=baseline]
+
+  defaults:
+    - override /db: sqlite  # unresolved-default: `db` has no option `sqlite`
+  ```
+
+  This is `conf/experiment/baseline.yaml`. A relative path starts at the directory of the file. The config path comes only from `-cp` or from `--main`, never from the location of the file. The launch must load the file that holds the directive. If it does not, the directive gets an `invalid-hydra-parameter` error.
+
+- For many files, add a project file: `hydrust.toml`, or the `[tool.hydrust]` table of `pyproject.toml`. Hydrust looks for it in the workspace folder, then in each parent directory. `hydrust.toml` takes precedence if a directory has both.
+
+  ```toml
+  # hydrust.toml. In pyproject.toml, write [[tool.hydrust.context]].
+  [[context]]
+  config-path = "conf"
+  config-name = "config"
+  overrides = ["+experiment=*"]
+  ```
+
+  This block gives a runtime context to `conf/config.yaml`, and to each file in `conf/experiment/`, which runs as `+experiment=<file>`.
+
+  | Key | Meaning |
+  | --- | ------- |
+  | `main` | `module:function`. Its `@hydra.main` decorator gives the config path and the config name |
+  | `config-path` | The directory or `pkg://` package of the primary config (`-cp`) |
+  | `config-name` | The primary config (`-cn`): one name or a list. A name can be a glob |
+  | `config-dir` | An additional config directory (`-cd`). It can be a glob |
+  | `overrides` | The overrides of the launch |
+  | `exclude` | Files and directories the block does not apply to |
+
+  Relative paths start at the directory of the project file. Hydrust reads a changed project file without a restart. If the project file has an error, such as an unknown key, Hydrust uses no project contexts, and the Hydrust Server output channel shows a warning.
+
+A file can have several runtime contexts: more than one `run` directive, more than one matching `[[context]]` block, or both. Hydrust checks the file in each of them.
+
+See the [hydrust README](https://github.com/m-lyon/hydra-lsp#runtime-context) for the full reference. It also describes `hydrust check call`, which checks one launch from the command line.
 
 ### Signature Help
 
