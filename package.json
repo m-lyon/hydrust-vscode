@@ -94,7 +94,7 @@
               "missing-value",
               "kwargs-argument",
               "unresolved-default",
-              "invalid-launch",
+              "invalid-runtime-context",
               "unsupported-override"
             ]
           },
@@ -249,7 +249,7 @@
               ],
               "markdownDescription": "A defaults-list entry selects an option that its config group does not have. The server reports it only for a config that has a runtime context. Default: `warning`.\n\n_(requires hydrust v0.9.0 or later)_"
             },
-            "invalid-launch": {
+            "invalid-runtime-context": {
               "type": "string",
               "enum": [
                 "error",
@@ -258,7 +258,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "Hydra rejects the launch of a runtime context. The server reports it only for a config that has a runtime context. Default: `error`.\n\n_(requires hydrust v0.9.0 or later)_"
+              "markdownDescription": "Hydra rejects a runtime context. The server reports it only for a config that has a runtime context. Default: `error`.\n\n_(requires hydrust v0.9.0 or later)_"
             },
             "unsupported-override": {
               "type": "string",
@@ -269,7 +269,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "An override of a runtime context uses a sweep function, such as `range()`. The server does not compose that launch. Default: `information`.\n\n_(requires hydrust v0.9.0 or later)_"
+              "markdownDescription": "An override of a runtime context uses a sweep function, such as `range()`. The server does not compose that runtime context. Default: `information`.\n\n_(requires hydrust v0.9.0 or later)_"
             }
           },
           "additionalProperties": false

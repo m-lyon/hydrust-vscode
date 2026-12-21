@@ -383,9 +383,9 @@ export const RULE_COMPAT: readonly RuleCompat[] = [
         evidence: 'v0.9.0 src/rules.rs (UnresolvedDefault) — new in v0.9.0.',
     },
     {
-        code: 'invalid-launch',
+        code: 'invalid-runtime-context',
         since: ver(0, 9, 0),
-        evidence: 'v0.9.0 src/rules.rs (InvalidLaunch) — new in v0.9.0.',
+        evidence: 'v0.9.0 src/rules.rs (InvalidRuntimeContext) — new in v0.9.0.',
     },
     {
         code: 'unsupported-override',
