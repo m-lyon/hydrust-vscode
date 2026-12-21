@@ -127,6 +127,18 @@ Declare a runtime context in one of these ways:
 
 A file can have several runtime contexts: more than one `run` directive, more than one matching `[[context]]` block, or both. Hydrust checks the file in each of them.
 
+With a runtime context, the argument rules check the config after the merge:
+
+```yaml
+# conf/config.yaml
+# hydrust: run[-cp . -cn config]
+
+defaults:
+  - db: mysql  # unknown-argument: 'port' (in conf/db/mysql.yaml)
+```
+
+A problem in another file appears on the defaults-list entry that loads it, with a link to its line, or in that file when it is open. A config with a defaults list and no runtime context gets a `no-runtime-context` hint.
+
 ### Signature Help
 
 Displays parameter information as you type, showing parameter names, types, and default values. Supports both keyword parameters for `_target_` and positional arguments within `_args_` sequences.

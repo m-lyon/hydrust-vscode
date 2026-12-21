@@ -95,7 +95,8 @@
               "kwargs-argument",
               "unresolved-default",
               "invalid-runtime-context",
-              "unsupported-override"
+              "unsupported-override",
+              "no-runtime-context"
             ]
           },
           "type": "array"
@@ -270,6 +271,17 @@
                 "off"
               ],
               "markdownDescription": "An override of a runtime context uses a sweep function, such as `range()`. The server does not compose that runtime context. Default: `information`.\n\n_(requires hydrust v0.9.0 or later)_"
+            },
+            "no-runtime-context": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "A config with a defaults list is checked with no runtime context, so its defaults list is not checked. Default: `hint`.\n\n_(requires hydrust v0.9.0 or later)_"
             }
           },
           "additionalProperties": false
