@@ -303,6 +303,22 @@ describe('buildCompatReport in fallback mode', () => {
         expect(report.unsupportedRules[0].reason).toContain('added in hydrust v0.9.0');
     });
 
+    it('reports invalid-runtime-context and unsupported-override on a server older than v0.9.0', () => {
+        const report = buildCompatReport({
+            version: v(0, 8, 0),
+            configuredSettings: ['disabledRules'],
+            configuredRules: ['invalid-argument-type', 'invalid-runtime-context', 'unsupported-override'],
+        });
+
+        expect(report.unsupportedRules.map((entry) => entry.name)).toEqual([
+            'invalid-runtime-context',
+            'unsupported-override',
+        ]);
+        for (const entry of report.unsupportedRules) {
+            expect(entry.reason).toContain('added in hydrust v0.9.0');
+        }
+    });
+
     it('stays quiet about a renamed rule that was rewritten instead', () => {
         const report = buildCompatReport({
             version: v(0, 2, 0),
@@ -810,6 +826,14 @@ describe('package.json', () => {
         expect(properties['hydrust.disabledRules'].items.enum).toEqual(codes);
         for (const rule of Object.values(properties['hydrust.rules'].properties) as { enum: string[] }[]) {
             expect(rule.enum).toEqual(RULE_LEVELS);
+        }
+    });
+
+    it('gives the version each rule requires in its hydrust.rules description', () => {
+        for (const { code, since } of RULE_COMPAT) {
+            expect(properties['hydrust.rules'].properties[code].markdownDescription, code).toContain(
+                `_(requires hydrust ${formatServerVersion(since)} or later)_`
+            );
         }
     });
 });
