@@ -95,7 +95,8 @@
               "kwargs-argument",
               "unresolved-default",
               "invalid-runtime-context",
-              "unsupported-override"
+              "unsupported-override",
+              "no-runtime-context"
             ]
           },
           "type": "array"
@@ -247,7 +248,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "A defaults-list entry selects an option that its config group does not have. The server reports it only for a config that has a runtime context. Default: `warning`.\n\n_(requires hydrust v0.9.0 or later)_"
+              "markdownDescription": "Unable to find defaults-list entry in config search path. Default: `warning`.\n\n_(requires hydrust v0.9.0 or later)_"
             },
             "invalid-runtime-context": {
               "type": "string",
@@ -258,7 +259,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "Hydra rejects a runtime context. The server reports it only for a config that has a runtime context. Default: `error`.\n\n_(requires hydrust v0.9.0 or later)_"
+              "markdownDescription": "Invalid runtime context provided. Default: `error`.\n\n_(requires hydrust v0.9.0 or later)_"
             },
             "unsupported-override": {
               "type": "string",
@@ -270,6 +271,17 @@
                 "off"
               ],
               "markdownDescription": "An override of a runtime context uses a sweep function, such as `range()`. The server does not compose that runtime context. Default: `information`.\n\n_(requires hydrust v0.9.0 or later)_"
+            },
+            "no-runtime-context": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "A config has a defaults list but no runtime context is provided. Default: `hint`.\n\n_(requires hydrust v0.9.0 or later)_"
             }
           },
           "additionalProperties": false
