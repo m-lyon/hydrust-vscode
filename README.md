@@ -74,7 +74,7 @@ Argument types depend on how your code calls `instantiate`. With `_convert_="all
 
 Hydra builds the [Output config](https://hydra.cc/docs/advanced/terminology/) consumed by your application from a primary config, a config search path and overrides. Hydrust calls this the **runtime context** of a launch, and when provided Hydrust can surface additional diagnostics.
 
-Declare a runtime context in one of these ways:
+A project with a standard layout needs no declaration: Hydrust reads runtime contexts from the [Python code](#runtime-contexts-from-python-code). To declare a runtime context, use one of these ways:
 
 - For one file, put a `run` directive in the file header. It takes Hydra's command line arguments: `-cp` (config path), `-cn` (config name), `-cd` (config directory), `--main` and overrides.
 
@@ -126,6 +126,17 @@ Declare a runtime context in one of these ways:
   Relative paths start at the directory of the project file.
 
 A file can have several runtime contexts: more than one `run` directive, more than one matching `[[context]]` block, or both. Hydrust checks the file in each of them.
+
+##### Runtime contexts from Python code
+
+Hydrust reads the `@hydra.main`, `initialize`, `initialize_config_module`, `initialize_config_dir` and `compose` calls in the Python files of the workspace. Each call gives a runtime context to the primary config that it names:
+
+```python
+with initialize(config_path="conf", version_base=None):
+    cfg = compose(config_name="config", overrides=["db=mysql"])  # a runtime context for conf/config.yaml
+```
+
+A declared runtime context wins: a file that has one gets none from Python code. The arguments must be string literals, or module-level constants that hold one. Hydrust skips any other call, so declare those runtime contexts.
 
 #### Fragments
 
