@@ -142,7 +142,7 @@ model:
 
 A fragment is incomplete on its own, so Hydrust does not report a missing argument when it checks the file alone. If a runtime context loads the fragment and the argument is still missing there, Hydrust reports it.
 
-A file in a config directory of the project file is also a fragment, without the mark, when no `[[context]]` block gives it a runtime context. A marked file gets no runtime context from the project file, and cannot also have a `run` directive.
+A file in a config directory of the project file is also a fragment, without the mark, when no `[[context]]` block gives it a runtime context. A marked file gets no runtime context from the project file, and cannot also have a `run` directive. If a `config-name` names the marked file without a glob, Hydrust reports a `conflicting-fragment` warning.
 
 ### Signature Help
 
