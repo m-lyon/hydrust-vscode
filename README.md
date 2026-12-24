@@ -131,7 +131,7 @@ A file can have several runtime contexts: more than one `run` directive, more th
 
 > _Requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.9.0 or later._
 
-A **fragment** is a config that other configs source and that never runs alone, such as a base file that several experiments list in their defaults. Mark one in the file header:
+A **fragment** is a config that other configs source and that never runs in isolation, such as a base file that several experiments list in their defaults. Mark one in the file header:
 
 ```yaml
 # hydrust: fragment
@@ -142,7 +142,7 @@ model:
 
 A fragment is incomplete on its own, so Hydrust does not report a missing argument when it checks the file alone. If a runtime context loads the fragment and the argument is still missing there, Hydrust reports it.
 
-A file in a config directory of the project file is also a fragment, without the mark, when no `[[context]]` block gives it a runtime context. A marked file gets no runtime context from the project file, and cannot also have a `run` directive. If a `config-name` names the marked file without a glob, Hydrust reports a `conflicting-fragment` warning.
+Files in a config directory listed in `config-dir` are treated as fragments automatically if no `config-name` matches them.
 
 ### Signature Help
 
