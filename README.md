@@ -140,7 +140,7 @@ model:
   _target_: my_module.Model  # another config supplies the other arguments
 ```
 
-When no open file loads the fragment in a runtime context, Hydrust checks it alone, and reports a missing argument as `fragment-missing-argument`, a hint, instead of `missing-argument`. `# hydrust: ignore[missing-argument]` turns off both.
+A fragment is incomplete on its own, so Hydrust does not report a missing argument when it checks the file alone. If a runtime context loads the fragment and the argument is still missing there, Hydrust reports it.
 
 A file in a config directory of the project file is also a fragment, without the mark, when no `[[context]]` block gives it a runtime context. A marked file gets no runtime context from the project file, and cannot also have a `run` directive.
 

@@ -96,8 +96,7 @@
               "unresolved-default",
               "invalid-runtime-context",
               "unsupported-override",
-              "no-runtime-context",
-              "fragment-missing-argument"
+              "no-runtime-context"
             ]
           },
           "type": "array"
@@ -283,17 +282,6 @@
                 "off"
               ],
               "markdownDescription": "A config has a defaults list but no runtime context is provided. Default: `hint`.\n\n_(requires hydrust v0.9.0 or later)_"
-            },
-            "fragment-missing-argument": {
-              "type": "string",
-              "enum": [
-                "error",
-                "warning",
-                "information",
-                "hint",
-                "off"
-              ],
-              "markdownDescription": "A required argument is missing in a fragment, where another config can supply it. Default: `hint`.\n\n_(requires hydrust v0.9.0 or later)_"
             }
           },
           "additionalProperties": false
