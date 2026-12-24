@@ -96,7 +96,8 @@
               "unresolved-default",
               "invalid-runtime-context",
               "unsupported-override",
-              "no-runtime-context"
+              "no-runtime-context",
+              "conflicting-fragment"
             ]
           },
           "type": "array"
@@ -282,6 +283,17 @@
                 "off"
               ],
               "markdownDescription": "A config has a defaults list but no runtime context is provided. Default: `hint`.\n\n_(requires hydrust v0.9.0 or later)_"
+            },
+            "conflicting-fragment": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "A file is marked as a fragment, but the project file names it as a primary config. Default: `warning`.\n\n_(requires hydrust v0.9.0 or later)_"
             }
           },
           "additionalProperties": false

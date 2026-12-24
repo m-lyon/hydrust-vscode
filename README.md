@@ -127,6 +127,23 @@ Declare a runtime context in one of these ways:
 
 A file can have several runtime contexts: more than one `run` directive, more than one matching `[[context]]` block, or both. Hydrust checks the file in each of them.
 
+#### Fragments
+
+> _Requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.9.0 or later._
+
+A **fragment** is a config that other configs source and that never runs in isolation, such as a base file that several experiments list in their defaults. Mark one in the file header:
+
+```yaml
+# hydrust: fragment
+
+model:
+  _target_: my_module.Model  # another config supplies the other arguments
+```
+
+A fragment is incomplete on its own, so Hydrust does not report a missing argument when it checks the file alone. If a runtime context loads the fragment and the argument is still missing there, Hydrust reports it.
+
+Files in a config directory listed in `config-dir` are treated as fragments automatically if no `config-name` matches them.
+
 ### Signature Help
 
 Displays parameter information as you type, showing parameter names, types, and default values. Supports both keyword parameters for `_target_` and positional arguments within `_args_` sequences.
