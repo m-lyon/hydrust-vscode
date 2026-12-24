@@ -397,6 +397,11 @@ export const RULE_COMPAT: readonly RuleCompat[] = [
         since: ver(0, 9, 0),
         evidence: 'v0.9.0 src/rules.rs (NoRuntimeContext) — new in v0.9.0.',
     },
+    {
+        code: 'fragment-missing-argument',
+        since: ver(0, 9, 0),
+        evidence: 'v0.9.0 src/rules.rs (FragmentMissingArgument) — new in v0.9.0.',
+    },
 ];
 
 /** Optional server behaviours the extension may want to branch on. */
