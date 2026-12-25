@@ -125,7 +125,7 @@ Give a file a runtime context in one of these ways:
 
   Relative paths start at the directory of the project file.
 
-- For a primary config that your Python code launches, no declaration is needed. Hydrust finds the Hydra calls in the Python files of the workspace.
+- For configs launched via Hydra's `initialize`, `initialize_config_module`, or`initialize_config_dir`, no additional declaration is needed, as Hydrust finds the Hydra calls in the Python files of the workspace.
 
   Given the same workspace structure as above, this code gives a runtime context to `conf/config.yaml`:
 
