@@ -159,8 +159,6 @@ Files in a config directory listed in `config-dir` are treated as fragments auto
 
 Displays parameter information as you type, showing parameter names, types, and default values. Supports both keyword parameters for `_target_` and positional arguments within `_args_` sequences.
 
-In a [runtime context](#runtime-contexts), signature help and semantic highlighting also work on an argument whose `_target_` is in another file.
-
 ### Semantic Highlighting
 
 Provides rich syntax highlighting for Hydra `yaml` files, colouring module paths, class, function and method names, parameter keys, and values with distinct token types.
