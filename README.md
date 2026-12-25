@@ -136,7 +136,9 @@ with initialize(config_path="conf", version_base=None):
     cfg = compose(config_name="config", overrides=["db=mysql"])  # a runtime context for conf/config.yaml
 ```
 
-A declared runtime context wins: a file that has one gets none from Python code. The arguments must be string literals, or module-level constants that hold one. Hydrust skips any other call, so declare those runtime contexts.
+A declared runtime context wins: a file that has one gets none from Python code. The arguments must be string literals, or module-level constants that hold one. `overrides` can also be a module-level list of strings. Hydrust skips any other call, so declare those runtime contexts. If only the overrides cannot be read, the `no-runtime-context` hint gives the reason.
+
+An override that Hydra rejects is an error in the config, and the message names the Python call. To silence a call that fails on purpose, put `# hydrust: ignore[invalid-runtime-context]` on any line of the call.
 
 #### Fragments
 
