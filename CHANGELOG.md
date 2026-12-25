@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 - Added the `semanticTokensRefresh` feature for hydrust server `v0.9.0`.
-- With hydrust server `v0.9.0`, hover, signature help and semantic highlighting use the runtime contexts of a file, so they work on an argument whose `_target_` is in another file.
+- With hydrust server `v0.9.0`, signature help and semantic highlighting use the runtime contexts of a file, so they work on an argument whose `_target_` is in another file.
 - Added `missing-value` to the rules accepted by `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at warning severity, an OmegaConf MISSING value (`???`).
 - Added `kwargs-argument` to the rules accepted by `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at hint severity, a key that is not a named parameter and is passed through `**kwargs`.
 - Added `unresolved-default` to the rules accepted by `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at warning severity, a defaults-list entry that selects an option its config group does not have.
