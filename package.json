@@ -97,7 +97,8 @@
               "invalid-runtime-context",
               "unsupported-override",
               "no-runtime-context",
-              "conflicting-fragment"
+              "conflicting-fragment",
+              "missing-default"
             ]
           },
           "type": "array"
@@ -227,7 +228,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "An OmegaConf MISSING value (`???`). Default: `information`.\n\n_(requires hydrust v0.9.0 or later)_"
+              "markdownDescription": "An OmegaConf MISSING value (`???`). Default: `warning`.\n\n_(requires hydrust v0.9.0 or later)_"
             },
             "kwargs-argument": {
               "type": "string",
@@ -294,6 +295,17 @@
                 "off"
               ],
               "markdownDescription": "A file is marked as a fragment, but the project file names it as a primary config. Default: `warning`.\n\n_(requires hydrust v0.9.0 or later)_"
+            },
+            "missing-default": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "The defaults list of a config that `@hydra.main` runs leaves an option as `???`, and no runtime context is declared. Default: `warning`.\n\n_(requires hydrust v0.9.0 or later)_"
             }
           },
           "additionalProperties": false
