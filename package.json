@@ -98,7 +98,7 @@
               "unsupported-override",
               "no-runtime-context",
               "conflicting-fragment",
-              "unselected-option"
+              "missing-default"
             ]
           },
           "type": "array"
@@ -228,7 +228,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "An OmegaConf MISSING value (`???`). Default: `information`.\n\n_(requires hydrust v0.9.0 or later)_"
+              "markdownDescription": "An OmegaConf MISSING value (`???`). Default: `warning`.\n\n_(requires hydrust v0.9.0 or later)_"
             },
             "kwargs-argument": {
               "type": "string",
@@ -296,7 +296,7 @@
               ],
               "markdownDescription": "A file is marked as a fragment, but the project file names it as a primary config. Default: `warning`.\n\n_(requires hydrust v0.9.0 or later)_"
             },
-            "unselected-option": {
+            "missing-default": {
               "type": "string",
               "enum": [
                 "error",
