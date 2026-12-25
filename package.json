@@ -98,7 +98,8 @@
               "unsupported-override",
               "no-runtime-context",
               "conflicting-fragment",
-              "missing-default"
+              "missing-default",
+              "incomplete-runtime-context"
             ]
           },
           "type": "array"
@@ -306,6 +307,17 @@
                 "off"
               ],
               "markdownDescription": "The defaults list of a config that `@hydra.main` runs leaves an option as `???`, and no runtime context is declared. Default: `warning`.\n\n_(requires hydrust v0.9.0 or later)_"
+            },
+            "incomplete-runtime-context": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "Hydrust does not know a part of the composed config, so it does not check that part. Default: `hint`.\n\n_(requires hydrust v0.9.0 or later)_"
             }
           },
           "additionalProperties": false

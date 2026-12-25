@@ -136,7 +136,7 @@ Give a file a runtime context in one of these ways:
 
   Hydrust only reads arguments that are string literals, or module-level constants that hold string literals. `overrides` can also be a module-level list of strings.
 
-A file can have several runtime contexts, from one or more of these ways. Hydrust checks the file in each of them.
+A file can have several runtime contexts, from one or more of these ways. Hydrust checks the file in each of them. An `incomplete-runtime-context` hint names what it could not check.
 
 #### Fragments
 
