@@ -74,7 +74,7 @@ Argument types depend on how your code calls `instantiate`. With `_convert_="all
 
 Hydra builds the [Output config](https://hydra.cc/docs/advanced/terminology/) consumed by your application from a primary config, a config search path and overrides. Hydrust calls this the **runtime context** of a launch, and when provided Hydrust can surface additional diagnostics.
 
-A project with a standard layout needs no declaration: Hydrust reads runtime contexts from the [Python code](#runtime-contexts-from-python-code). To declare a runtime context, use one of these ways:
+Declare a runtime context in one of these ways:
 
 - For one file, put a `run` directive in the file header. It takes Hydra's command line arguments: `-cp` (config path), `-cn` (config name), `-cd` (config directory), `--main` and overrides.
 
@@ -129,18 +129,14 @@ A file can have several runtime contexts: more than one `run` directive, more th
 
 ##### Runtime contexts from Python code
 
-Hydrust reads the `@hydra.main`, `initialize`, `initialize_config_module`, `initialize_config_dir` and `compose` calls in the Python files of the workspace. Each call gives a runtime context to the primary config that it names:
+Hydrust reads the `@hydra.main`, `initialize`, `initialize_config_module`, `initialize_config_dir` and `compose` calls in the Python files of the workspace. Each call gives a runtime context to the primary config referenced in the call. For example, this code gives a runtime context to `conf/config.yaml`:
 
 ```python
 with initialize(config_path="conf", version_base=None):
-    cfg = compose(config_name="config", overrides=["db=mysql"])  # a runtime context for conf/config.yaml
+    cfg = compose(config_name="config", overrides=["db=mysql"])
 ```
 
-A declared runtime context wins: a file that has one gets none from Python code. The arguments must be string literals, or module-level constants that hold one. `overrides` can also be a module-level list of strings. Hydrust skips any other call, so declare those runtime contexts. If only the overrides cannot be read, the `no-runtime-context` hint gives the reason.
-
-An override that Hydra rejects is an error in the config, and the message names the Python call. To silence a call that fails on purpose, put `# hydrust: ignore[invalid-runtime-context]` on any line of the call.
-
-If the defaults list leaves an option as `???`, a `compose` call gives the same error. `@hydra.main` gives a `missing-default` warning, because the command line can select the option. Add a `run` directive that selects one to check the config.
+A declared runtime context wins: a file that has one gets none from Python code. Hydrust only reads arguments that are string literals, or module-level constants that hold string literals. `overrides` can also be a module-level list of strings.
 
 #### Fragments
 
@@ -155,7 +151,7 @@ model:
   _target_: my_module.Model  # another config supplies the other arguments
 ```
 
-A fragment is incomplete on its own, so Hydrust does not report a missing argument or a `???` value when it checks the file alone. If a runtime context loads the fragment and the argument or value is still missing there, Hydrust reports it.
+A fragment is incomplete on its own, so Hydrust does not report a missing argument or a `???` value when it checks the file alone.
 
 Files in a config directory listed in `config-dir` are treated as fragments automatically if no `config-name` matches them.
 
