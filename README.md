@@ -140,6 +140,8 @@ A declared runtime context wins: a file that has one gets none from Python code.
 
 An override that Hydra rejects is an error in the config, and the message names the Python call. To silence a call that fails on purpose, put `# hydrust: ignore[invalid-runtime-context]` on any line of the call.
 
+If the defaults list leaves an option as `???`, a `compose` call gives the same error. `@hydra.main` gives an `unselected-option` warning, because the command line can select the option. Add a `run` directive that selects one to check the config.
+
 #### Fragments
 
 > _Requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.9.0 or later._

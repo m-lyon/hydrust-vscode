@@ -313,6 +313,7 @@ describe('buildCompatReport in fallback mode', () => {
                 'unsupported-override',
                 'no-runtime-context',
                 'conflicting-fragment',
+                'unselected-option',
             ],
         });
 
@@ -321,6 +322,7 @@ describe('buildCompatReport in fallback mode', () => {
             'unsupported-override',
             'no-runtime-context',
             'conflicting-fragment',
+            'unselected-option',
         ]);
         for (const entry of report.unsupportedRules) {
             expect(entry.reason).toContain('added in hydrust v0.9.0');

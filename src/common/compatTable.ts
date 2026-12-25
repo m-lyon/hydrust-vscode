@@ -402,6 +402,11 @@ export const RULE_COMPAT: readonly RuleCompat[] = [
         since: ver(0, 9, 0),
         evidence: 'v0.9.0 src/rules.rs (ConflictingFragment) — new in v0.9.0.',
     },
+    {
+        code: 'unselected-option',
+        since: ver(0, 9, 0),
+        evidence: 'v0.9.0 src/rules.rs (UnselectedOption) — new in v0.9.0.',
+    },
 ];
 
 /** Optional server behaviours the extension may want to branch on. */
