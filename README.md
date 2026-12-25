@@ -155,7 +155,7 @@ model:
   _target_: my_module.Model  # another config supplies the other arguments
 ```
 
-A fragment is incomplete on its own, so Hydrust does not report a missing argument when it checks the file alone. If a runtime context loads the fragment and the argument is still missing there, Hydrust reports it.
+A fragment is incomplete on its own, so Hydrust does not report a missing argument or a `???` value when it checks the file alone. If a runtime context loads the fragment and the argument or value is still missing there, Hydrust reports it.
 
 Files in a config directory listed in `config-dir` are treated as fragments automatically if no `config-name` matches them.
 
