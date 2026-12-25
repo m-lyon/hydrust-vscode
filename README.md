@@ -18,6 +18,8 @@ Jump directly from a `_target_` string in a Hydra `yaml` file to the correspondi
 
 Go to definition works on each segment of a `_target_`. In `pkg.models.Model.from_config`, `pkg` opens the package, `models` opens the module, and `Model` opens the class.
 
+On a defaults-list entry that selects a config from `ConfigStore`, it opens the dataclass, or the `store` call. This needs a [runtime context](#runtime-contexts).
+
 ### Diagnostics
 
 Real-time validation of your Hydra configs:
@@ -137,6 +139,8 @@ Give a file a runtime context in one of these ways:
   Hydrust only reads arguments that are string literals, or module-level constants that hold string literals. `overrides` can also be a module-level list of strings.
 
 A file can have several runtime contexts, from one or more of these ways. Hydrust checks the file in each of them.
+
+In a runtime context, Hydrust also reads the configs that your Python files store in `ConfigStore`, and checks values against their dataclasses. It does not read `hydra-zen` stores, or stores in installed packages.
 
 #### Fragments
 
