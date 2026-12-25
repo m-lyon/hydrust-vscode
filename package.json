@@ -251,7 +251,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "Unable to find defaults-list entry in config search path. Default: `warning`.\n\n_(requires hydrust v0.9.0 or later)_"
+              "markdownDescription": "Unable to find defaults-list entry in config search path. Default: `error`.\n\n_(requires hydrust v0.9.0 or later)_"
             },
             "invalid-runtime-context": {
               "type": "string",
