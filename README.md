@@ -74,7 +74,7 @@ Argument types depend on how your code calls `instantiate`. With `_convert_="all
 
 Hydra builds the [Output config](https://hydra.cc/docs/advanced/terminology/) consumed by your application from a primary config, a config search path and overrides. Hydrust calls this the **runtime context** of a launch, and when provided Hydrust can surface additional diagnostics.
 
-Declare a runtime context in one of these ways:
+Give a file a runtime context in one of these ways:
 
 - For one file, put a `run` directive in the file header. It takes Hydra's command line arguments: `-cp` (config path), `-cn` (config name), `-cd` (config directory), `--main` and overrides.
 
@@ -125,18 +125,18 @@ Declare a runtime context in one of these ways:
 
   Relative paths start at the directory of the project file.
 
-A file can have several runtime contexts: more than one `run` directive, more than one matching `[[context]]` block, or both. Hydrust checks the file in each of them.
+- For a primary config that your Python code launches, no declaration is needed. Hydrust finds the Hydra calls in the Python files of the workspace.
 
-##### Runtime contexts from Python code
+  Given the same workspace structure as above, this code gives a runtime context to `conf/config.yaml`:
 
-Hydrust reads the `@hydra.main`, `initialize`, `initialize_config_module`, `initialize_config_dir` and `compose` calls in the Python files of the workspace. Each call gives a runtime context to the primary config referenced in the call. For example, this code gives a runtime context to `conf/config.yaml`:
+  ```python
+  with initialize(config_path="conf", version_base=None):
+      cfg = compose(config_name="config", overrides=["db=mysql"])
+  ```
 
-```python
-with initialize(config_path="conf", version_base=None):
-    cfg = compose(config_name="config", overrides=["db=mysql"])
-```
+  Hydrust only reads arguments that are string literals, or module-level constants that hold string literals. `overrides` can also be a module-level list of strings.
 
-A declared runtime context wins over `@hydra.main`, but each `compose` call is still checked. Hydrust only reads arguments that are string literals, or module-level constants that hold string literals. `overrides` can also be a module-level list of strings.
+A file can have several runtime contexts, from one or more of these ways. Hydrust checks the file in each of them.
 
 #### Fragments
 
