@@ -466,7 +466,7 @@ export const FEATURE_COMPAT: readonly FeatureCompat[] = [
     {
         name: FEATURE_SEMANTIC_TOKENS_REFRESH,
         since: ver(0, 9, 0),
-        evidence: 'v0.9.0 src/backend/outbox.rs (semantic_tokens_refresh) — new in v0.9.0, sends workspace/semanticTokens/refresh after a watched Python file changes, because a _target_ token type now comes from the resolved definition.',
+        evidence: 'v0.9.0 src/backend/outbox.rs (semantic_tokens_refresh) — new in v0.9.0, sends workspace/semanticTokens/refresh after a watched file or an open config changes, because a _target_ token type now comes from the resolved definition, and a _target_ can be in another config.',
     },
 ];
 

@@ -12,6 +12,8 @@ Hydrust provides several intelligent features, each of which can be individually
 
 Hover over a `_target_` value to see the resolved Python class or function signature, including parameter types, defaults, and docstrings.
 
+In a [runtime context](#runtime-contexts), you can also hover over an argument whose `_target_` is in another file. Signature help and semantic highlighting work there too.
+
 ### Go to Definition
 
 Jump directly from a `_target_` string in a Hydra `yaml` file to the corresponding Python source definition.
