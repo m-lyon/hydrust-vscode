@@ -136,7 +136,7 @@ with initialize(config_path="conf", version_base=None):
     cfg = compose(config_name="config", overrides=["db=mysql"])
 ```
 
-A declared runtime context wins: a file that has one gets none from Python code. Hydrust only reads arguments that are string literals, or module-level constants that hold string literals. `overrides` can also be a module-level list of strings.
+A declared runtime context wins over `@hydra.main`, but each `compose` call is still checked. Hydrust only reads arguments that are string literals, or module-level constants that hold string literals. `overrides` can also be a module-level list of strings.
 
 #### Fragments
 
