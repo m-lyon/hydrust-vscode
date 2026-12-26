@@ -18,7 +18,9 @@ Jump directly from a `_target_` string in a Hydra `yaml` file to the correspondi
 
 Go to definition works on each segment of a `_target_`. In `pkg.models.Model.from_config`, `pkg` opens the package, `models` opens the module, and `Model` opens the class.
 
-On a defaults-list entry that selects a config from `ConfigStore`, it opens the dataclass, or the `store` call. This needs a [runtime context](#runtime-contexts).
+On a defaults-list entry, it opens the config file. If the entry selects a config from `ConfigStore`, it opens the dataclass, or the `store` call, which needs a [runtime context](#runtime-contexts).
+
+> _Defaults-list entries require [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.9.0 or later._
 
 ### Diagnostics
 
