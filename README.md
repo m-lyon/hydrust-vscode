@@ -22,7 +22,7 @@ Go to definition works on each segment of a `_target_`. In `pkg.models.Model.fro
 
 On a defaults-list entry, it opens the config file. If the entry selects a config from `ConfigStore`, it opens the dataclass, or the `store` call, which needs a [runtime context](#runtime-contexts).
 
-On an interpolation, it opens the key.
+On an interpolation, it opens its definition.
 
 > _Defaults-list entries and interpolations require [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.9.0 or later._
 
