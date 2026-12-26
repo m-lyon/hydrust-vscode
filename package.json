@@ -336,7 +336,7 @@
         },
         "hydrust.numThreads": {
           "default": 0,
-          "markdownDescription": "Total number of threads the server runs, including the one that handles the protocol itself. The rest are split between a latency pool (hover, completion, semantic tokens) and a worker pool (diagnostics).\n\nSet to 0 for a default the server picks to fit the machine. 1 and 2 are not offered: each pool needs a thread of its own once the protocol thread is accounted for.\n\n_(requires hydrust v0.4.0 or later)_",
+          "markdownDescription": "Total number of threads the server runs, including the one that handles the protocol itself. The rest are split between a latency pool (hover, completion, semantic tokens) and a worker pool (diagnostics). The search of installed packages briefly uses more.\n\nSet to 0 for a default the server picks to fit the machine. 1 and 2 are not offered: each pool needs a thread of its own once the protocol thread is accounted for.\n\n_(requires hydrust v0.4.0 or later)_",
           "enum": [
             0,
             3,
