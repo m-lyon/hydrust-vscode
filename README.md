@@ -10,7 +10,9 @@ Hydrust provides several intelligent features, each of which can be individually
 
 ### Hover Information
 
-Hover over a `_target_` value to see the resolved Python class or function signature, including parameter types, defaults, and docstrings. Hover over an interpolation such as `${db.port}` to see its value.
+Hover over a `_target_` value to see the resolved Python class or function signature, including parameter types, defaults, and docstrings.
+
+Hover over an interpolation, such as `${db.port}`, to see its value.
 
 ### Go to Definition
 
@@ -36,8 +38,7 @@ Real-time validation of your Hydra configs:
 - Argument values whose type the parameter does not accept
 - `yaml` syntax errors
 - Selecting a missing or invalid [Defaults List](https://hydra.cc/docs/tutorials/structured_config/defaults/) entry or override, when [runtime context](#runtime-contexts) is provided
-- Interpolations that name a missing key, when runtime context is provided
-- Values from a resolver such as `${gpus:}`, whose type Hydrust does not know
+- Unresolved interpolations, when [runtime context](#runtime-contexts) is provided
 
 Set the severity of each diagnostic rule, or turn a rule off, with the `hydrust.rules` setting.
 

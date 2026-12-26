@@ -342,7 +342,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "An interpolation such as `${db.port}` names a key that the composed config of a runtime context does not have. Default: `error`.\n\n_(requires hydrust v0.9.0 or later)_"
+              "markdownDescription": "An interpolation names a key that the composed config does not have. Default: `error`.\n\n_(requires hydrust v0.9.0 or later)_"
             },
             "unsupported-resolver": {
               "type": "string",
@@ -353,7 +353,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "A value comes from a resolver such as `${gpus:}`, and hydrust does not know the type that the resolver returns. Default: `hint`.\n\n_(requires hydrust v0.9.0 or later)_"
+              "markdownDescription": "A value comes from a resolver, and hydrust does not know the type that the resolver returns. Default: `hint`.\n\n_(requires hydrust v0.9.0 or later)_"
             }
           },
           "additionalProperties": false
