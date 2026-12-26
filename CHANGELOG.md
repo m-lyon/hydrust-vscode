@@ -12,6 +12,9 @@
 - Added `missing-default` to the rules accepted by `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at warning severity, an option that the defaults list leaves as `???` in a config that `@hydra.main` runs, when no runtime context is declared.
 - Added `incomplete-runtime-context` to the rules accepted by `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at hint severity, a part of the composed config that is not checked.
 - Added `unclear-import` to the rules accepted by `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at information severity, a `ConfigStore` config when it is unclear if the launching code imports the call that stores it.
+- Added `unresolved-interpolation` to the rules accepted by `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at error severity, an interpolation that names a missing key.
+- Added `unsupported-resolver` to the same settings, for hydrust server `v0.9.0`. It is a hint on a value from a resolver when hydrust does not know the type that the resolver returns.
+- Hover, go to definition, completion and semantic highlighting work on interpolations, for hydrust server `v0.9.0`.
 - Hydrust now reads the configs that the launching code and its imports store in `ConfigStore`, and go to definition opens them, for hydrust server `v0.9.0`.
 - Go to definition on a defaults-list entry opens the config file it selects, for hydrust server `v0.9.0`.
 - Added `hydrust.enableConfigStore`, which turns off the search for `ConfigStore` calls, for hydrust server `v0.9.0`.
