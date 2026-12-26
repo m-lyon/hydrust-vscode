@@ -408,7 +408,7 @@
         },
         "hydrust.enableGotoDefinition": {
           "default": true,
-          "markdownDescription": "Enable go-to-definition for hydra targets.\n\n_(requires hydrust v0.2.0 or later)_",
+          "markdownDescription": "Enable go-to-definition for hydra targets and defaults-list entries.\n\n_(requires hydrust v0.2.0 or later)_",
           "scope": "resource",
           "type": "boolean"
         },
