@@ -353,7 +353,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "A value comes from a custom resolver such as `${gpus:}`, which hydrust cannot follow. Default: `hint`.\n\n_(requires hydrust v0.9.0 or later)_"
+              "markdownDescription": "A value comes from a resolver such as `${gpus:}`, and hydrust does not know the type that the resolver returns. Default: `hint`.\n\n_(requires hydrust v0.9.0 or later)_"
             }
           },
           "additionalProperties": false
