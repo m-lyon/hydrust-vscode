@@ -70,7 +70,15 @@ Argument types depend on how your code calls `instantiate`. With `_convert_="all
 
 - For all files, set `hydrust.defaultConvert` and `hydrust.defaultRecursive`.
 
-#### Runtime contexts
+### Signature Help
+
+Displays parameter information as you type, showing parameter names, types, and default values. Supports both keyword parameters for `_target_` and positional arguments within `_args_` sequences.
+
+### Semantic Highlighting
+
+Provides rich syntax highlighting for Hydra `yaml` files, colouring module paths, class, function and method names, parameter keys, and values with distinct token types.
+
+### Runtime contexts
 
 > _Requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.9.0 or later._
 
@@ -143,8 +151,6 @@ Give a file a runtime context in one of these ways:
 
 A file can have several runtime contexts, from one or more of these ways. Hydrust checks the file in each of them.
 
-In a runtime context, Hydrust also reads the configs that the launching code and its imports store in `ConfigStore`, and checks values against their dataclasses. The imports include installed packages. It does not read `hydra-zen` stores, or `store` calls on an object that a function returns. If your project does not use `ConfigStore`, turn off `hydrust.enableConfigStore`.
-
 #### Fragments
 
 > _Requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.9.0 or later._
@@ -162,13 +168,14 @@ A fragment is incomplete on its own, so Hydrust does not report a missing argume
 
 Files in a config directory listed in `config-dir` are treated as fragments automatically if no `config-name` matches them.
 
-### Signature Help
+### `ConfigStore` support
 
-Displays parameter information as you type, showing parameter names, types, and default values. Supports both keyword parameters for `_target_` and positional arguments within `_args_` sequences.
+Hydrust provides partial support for configs that use the `ConfigStore` API. It has the following limitations:
 
-### Semantic Highlighting
+- Only `ConfigStore` instances that are reachable through a runtime context, or discoverable from a `@hydra.main` or `compose` function in the workspace, are read.
+- To find `ConfigStore` instances, Hydrust only follows imports one level deep. That is, it will follow imports from your own code into installed packages, but **not from one installed package into another**. It also **does not read** `hydra-zen` stores, or `store` calls on an object that a function returns.
 
-Provides rich syntax highlighting for Hydra `yaml` files, colouring module paths, class, function and method names, parameter keys, and values with distinct token types.
+If your project does not use the `ConfigStore` API, you can turn off `hydrust.enableConfigStore` for more efficient diagnostics.
 
 ## Python Environment Detection
 
