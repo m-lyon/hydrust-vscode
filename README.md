@@ -143,7 +143,7 @@ Give a file a runtime context in one of these ways:
 
 A file can have several runtime contexts, from one or more of these ways. Hydrust checks the file in each of them.
 
-In a runtime context, Hydrust also reads the configs that the launching code and its imports store in `ConfigStore`, and checks values against their dataclasses. It does not read `hydra-zen` stores, stores in installed packages, or `store` calls on an object that the file imports.
+In a runtime context, Hydrust also reads the configs that the launching code and its imports store in `ConfigStore`, and checks values against their dataclasses. It does not read `hydra-zen` stores, stores in installed packages, or `store` calls on an object that a function returns.
 
 #### Fragments
 
