@@ -78,7 +78,7 @@ Hydra builds the [Output config](https://hydra.cc/docs/advanced/terminology/) co
 
 Give a file a runtime context in one of these ways:
 
-- For one file, put a `run` directive in the file header. It takes Hydra's command line arguments: `-cp` (config path), `-cn` (config name), `-cd` (config directory), `--main` and overrides.
+- For one file, put a `run` directive in the file header. It takes Hydra's command line arguments: `-cp` (config path), `-cn` (config name), `-cd` (config directory) and overrides. It must also name the code that launches the config: `--main module:function` for a `@hydra.main` function, or `--compose module:function` for a function that calls `compose`.
 
   Given the following workspace structure:
 
@@ -87,13 +87,14 @@ Give a file a runtime context in one of these ways:
     config.yaml
     db/mysql.yaml
     experiment/baseline.yaml
+  my_app/cli.py
   ```
 
   A runtime context for `conf/experiment/baseline.yaml` can be declared in the file itself:
 
   ```yaml
   # @package _global_
-  # hydrust: run[-cp .. -cn config +experiment=baseline]
+  # hydrust: run[--main my_app.cli:main -cp .. -cn config +experiment=baseline]
 
   defaults:
     - override /db: sqlite  # unresolved-default: `db` has no option `sqlite`
@@ -109,6 +110,7 @@ Give a file a runtime context in one of these ways:
   # hydrust.toml. In pyproject.toml, write [[tool.hydrust.context]].
 
   [[context]]
+  main = "my_app.cli:main"
   config-path = "conf"
   config-name = "config"
   overrides = ["+experiment=*"]
@@ -119,6 +121,7 @@ Give a file a runtime context in one of these ways:
   | Key | Meaning |
   | --- | ------- |
   | `main` | `module:function`. Its `@hydra.main` decorator gives the config path and the config name |
+  | `compose` | `module:function`. Its `compose` call gives the config path and the config name. A block has either `main` or `compose` |
   | `config-path` | The directory or `pkg://` package of the primary config (`-cp`) |
   | `config-name` | The primary config (`-cn`): one name or a list. A name can be a glob |
   | `config-dir` | An additional config directory (`-cd`). It can be a glob |
@@ -140,7 +143,7 @@ Give a file a runtime context in one of these ways:
 
 A file can have several runtime contexts, from one or more of these ways. Hydrust checks the file in each of them.
 
-In a runtime context, Hydrust also reads the configs that your Python files store in `ConfigStore`, and checks values against their dataclasses. It does not read `hydra-zen` stores, or stores in installed packages.
+In a runtime context, Hydrust also reads the configs that the launching code and its imports store in `ConfigStore`, and checks values against their dataclasses. It does not read `hydra-zen` stores, or stores in installed packages.
 
 #### Fragments
 

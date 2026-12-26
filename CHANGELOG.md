@@ -11,7 +11,7 @@
 - Added `conflicting-fragment` to the rules accepted by `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at warning severity, a file marked as a fragment that a `config-name` of the project file names.
 - Added `missing-default` to the rules accepted by `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at warning severity, an option that the defaults list leaves as `???` in a config that `@hydra.main` runs, when no runtime context is declared.
 - Added `incomplete-runtime-context` to the rules accepted by `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at hint severity, a part of the composed config that is not checked.
-- Hydrust now reads the configs that your Python files store in `ConfigStore`, and go to definition opens them, for hydrust server `v0.9.0`.
+- Hydrust now reads the configs that the launching code and its imports store in `ConfigStore`, and go to definition opens them, for hydrust server `v0.9.0`.
 - Added `hydrust.rules`, which sets each diagnostic rule to `error`, `warning`, `information`, `hint` or `off`, for hydrust server `v0.9.0`; an older server only applies its `off` entries, and the log says so.
 
 ## [0.2.2]
