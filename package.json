@@ -424,6 +424,12 @@
           "scope": "resource",
           "type": "boolean"
         },
+        "hydrust.enableConfigStore": {
+          "default": true,
+          "markdownDescription": "Read the configs that Python code stores in `ConfigStore`. Turn this off for a project that does not use `ConfigStore`, so that Hydrust does not search the installed packages for it. This makes the server faster, most of all on a slow file system.\n\n_(requires hydrust v0.9.0 or later)_",
+          "scope": "resource",
+          "type": "boolean"
+        },
         "hydrust.developerMode": {
           "default": false,
           "description": "Enable developer mode for verbose diagnostics. When enabled, the extension logs additional internal details (such as raw API payloads on unexpected responses) and surfaces popup notifications directing you to the Hydrust output channel.",

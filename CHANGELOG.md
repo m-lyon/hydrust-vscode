@@ -13,6 +13,7 @@
 - Added `incomplete-runtime-context` to the rules accepted by `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at hint severity, a part of the composed config that is not checked.
 - Added `unclear-import` to the rules accepted by `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at information severity, a `ConfigStore` config when it is unclear if the launching code imports the call that stores it.
 - Hydrust now reads the configs that the launching code and its imports store in `ConfigStore`, and go to definition opens them, for hydrust server `v0.9.0`.
+- Added `hydrust.enableConfigStore`, which turns off the search for `ConfigStore` calls, for hydrust server `v0.9.0`.
 - Added `hydrust.rules`, which sets each diagnostic rule to `error`, `warning`, `information`, `hint` or `off`, for hydrust server `v0.9.0`; an older server only applies its `off` entries, and the log says so.
 
 ## [0.2.2]
