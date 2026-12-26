@@ -101,7 +101,8 @@
               "missing-default",
               "incomplete-runtime-context",
               "unclear-import",
-              "unresolved-interpolation"
+              "unresolved-interpolation",
+              "unsupported-resolver"
             ]
           },
           "type": "array"
@@ -342,6 +343,17 @@
                 "off"
               ],
               "markdownDescription": "An interpolation such as `${db.port}` names a key that the composed config of a runtime context does not have. Default: `error`.\n\n_(requires hydrust v0.9.0 or later)_"
+            },
+            "unsupported-resolver": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "A value comes from a custom resolver such as `${gpus:}`, which hydrust cannot follow. Default: `hint`.\n\n_(requires hydrust v0.9.0 or later)_"
             }
           },
           "additionalProperties": false

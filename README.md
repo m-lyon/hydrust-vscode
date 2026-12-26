@@ -37,6 +37,7 @@ Real-time validation of your Hydra configs:
 - `yaml` syntax errors
 - Selecting a missing or invalid [Defaults List](https://hydra.cc/docs/tutorials/structured_config/defaults/) entry or override, when [runtime context](#runtime-contexts) is provided
 - Interpolations that name a missing key, when runtime context is provided
+- Custom resolvers, which Hydrust cannot follow
 
 Set the severity of each diagnostic rule, or turn a rule off, with the `hydrust.rules` setting.
 
