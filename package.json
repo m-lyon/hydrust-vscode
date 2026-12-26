@@ -99,7 +99,8 @@
               "no-runtime-context",
               "conflicting-fragment",
               "missing-default",
-              "incomplete-runtime-context"
+              "incomplete-runtime-context",
+              "unclear-import"
             ]
           },
           "type": "array"
@@ -318,6 +319,17 @@
                 "off"
               ],
               "markdownDescription": "Hydrust does not know a part of the composed config, so it does not check that part. Default: `hint`.\n\n_(requires hydrust v0.9.0 or later)_"
+            },
+            "unclear-import": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "Hydrust does not know if the launching code imports the `ConfigStore` call that stores a config, or which call runs last. Default: `information`.\n\n_(requires hydrust v0.9.0 or later)_"
             }
           },
           "additionalProperties": false

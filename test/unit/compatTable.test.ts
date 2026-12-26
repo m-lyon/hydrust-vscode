@@ -314,6 +314,7 @@ describe('buildCompatReport in fallback mode', () => {
                 'no-runtime-context',
                 'conflicting-fragment',
                 'missing-default',
+                'unclear-import',
             ],
         });
 
@@ -323,6 +324,7 @@ describe('buildCompatReport in fallback mode', () => {
             'no-runtime-context',
             'conflicting-fragment',
             'missing-default',
+            'unclear-import',
         ]);
         for (const entry of report.unsupportedRules) {
             expect(entry.reason).toContain('added in hydrust v0.9.0');
