@@ -265,6 +265,12 @@ export const SETTING_COMPAT: readonly SettingCompat[] = [
         evidence: 'v0.2.0 src/backend.rs:92 — FeatureToggles::from_json.',
     },
     {
+        key: 'enableConfigStore',
+        configKey: 'enableConfigStore',
+        since: ver(0, 9, 0),
+        evidence: 'v0.9.0 src/backend/capabilities.rs (feature_toggles!) — new in v0.9.0.',
+    },
+    {
         key: 'numThreads',
         configKey: 'numThreads',
         since: ver(0, 4, 0),
@@ -411,6 +417,11 @@ export const RULE_COMPAT: readonly RuleCompat[] = [
         code: 'incomplete-runtime-context',
         since: ver(0, 9, 0),
         evidence: 'v0.9.0 src/rules.rs (IncompleteRuntimeContext) — new in v0.9.0.',
+    },
+    {
+        code: 'unclear-import',
+        since: ver(0, 9, 0),
+        evidence: 'v0.9.0 src/rules.rs (UnclearImport) — new in v0.9.0.',
     },
 ];
 
