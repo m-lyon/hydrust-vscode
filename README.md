@@ -10,7 +10,7 @@ Hydrust provides several intelligent features, each of which can be individually
 
 ### Hover Information
 
-Hover over a `_target_` value to see the resolved Python class or function signature, including parameter types, defaults, and docstrings.
+Hover over a `_target_` value to see the resolved Python class or function signature, including parameter types, defaults, and docstrings. Hover over an interpolation such as `${db.port}` to see its value.
 
 ### Go to Definition
 
@@ -20,7 +20,9 @@ Go to definition works on each segment of a `_target_`. In `pkg.models.Model.fro
 
 On a defaults-list entry, it opens the config file. If the entry selects a config from `ConfigStore`, it opens the dataclass, or the `store` call, which needs a [runtime context](#runtime-contexts).
 
-> _Defaults-list entries require [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.9.0 or later._
+On an interpolation, it opens the key.
+
+> _Defaults-list entries and interpolations require [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.9.0 or later._
 
 ### Diagnostics
 
@@ -34,6 +36,7 @@ Real-time validation of your Hydra configs:
 - Argument values whose type the parameter does not accept
 - `yaml` syntax errors
 - Selecting a missing or invalid [Defaults List](https://hydra.cc/docs/tutorials/structured_config/defaults/) entry or override, when [runtime context](#runtime-contexts) is provided
+- Interpolations that name a missing key, when runtime context is provided
 
 Set the severity of each diagnostic rule, or turn a rule off, with the `hydrust.rules` setting.
 

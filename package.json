@@ -100,7 +100,8 @@
               "conflicting-fragment",
               "missing-default",
               "incomplete-runtime-context",
-              "unclear-import"
+              "unclear-import",
+              "unresolved-interpolation"
             ]
           },
           "type": "array"
@@ -330,6 +331,17 @@
                 "off"
               ],
               "markdownDescription": "Hydrust does not know if the launching code imports the `ConfigStore` call that stores a config, or which call runs last. Default: `information`.\n\n_(requires hydrust v0.9.0 or later)_"
+            },
+            "unresolved-interpolation": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "An interpolation such as `${db.port}` names a key that the composed config of a runtime context does not have. Default: `error`.\n\n_(requires hydrust v0.9.0 or later)_"
             }
           },
           "additionalProperties": false
@@ -390,13 +402,13 @@
         },
         "hydrust.enableHover": {
           "default": true,
-          "markdownDescription": "Enable hover information for hydra targets.\n\n_(requires hydrust v0.2.0 or later)_",
+          "markdownDescription": "Enable hover information for hydra targets and interpolations.\n\n_(requires hydrust v0.2.0 or later)_",
           "scope": "resource",
           "type": "boolean"
         },
         "hydrust.enableCompletion": {
           "default": true,
-          "markdownDescription": "Enable auto-completion for hydra targets.\n\n_(requires hydrust v0.2.0 or later)_",
+          "markdownDescription": "Enable auto-completion for hydra targets and interpolations.\n\n_(requires hydrust v0.2.0 or later)_",
           "scope": "resource",
           "type": "boolean"
         },
@@ -408,7 +420,7 @@
         },
         "hydrust.enableGotoDefinition": {
           "default": true,
-          "markdownDescription": "Enable go-to-definition for hydra targets and defaults-list entries.\n\n_(requires hydrust v0.2.0 or later)_",
+          "markdownDescription": "Enable go-to-definition for hydra targets, defaults-list entries and interpolations.\n\n_(requires hydrust v0.2.0 or later)_",
           "scope": "resource",
           "type": "boolean"
         },

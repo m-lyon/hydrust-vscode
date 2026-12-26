@@ -423,6 +423,11 @@ export const RULE_COMPAT: readonly RuleCompat[] = [
         since: ver(0, 9, 0),
         evidence: 'v0.9.0 src/rules.rs (UnclearImport) — new in v0.9.0.',
     },
+    {
+        code: 'unresolved-interpolation',
+        since: ver(0, 9, 0),
+        evidence: 'v0.9.0 src/rules.rs (UnresolvedInterpolation) — new in v0.9.0.',
+    },
 ];
 
 /** Optional server behaviours the extension may want to branch on. */

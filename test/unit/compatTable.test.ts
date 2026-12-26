@@ -315,6 +315,7 @@ describe('buildCompatReport in fallback mode', () => {
                 'conflicting-fragment',
                 'missing-default',
                 'unclear-import',
+                'unresolved-interpolation',
             ],
         });
 
@@ -325,6 +326,7 @@ describe('buildCompatReport in fallback mode', () => {
             'conflicting-fragment',
             'missing-default',
             'unclear-import',
+            'unresolved-interpolation',
         ]);
         for (const entry of report.unsupportedRules) {
             expect(entry.reason).toContain('added in hydrust v0.9.0');
