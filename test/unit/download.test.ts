@@ -253,7 +253,7 @@ describe.skipIf(process.platform === 'win32')('ensureServer', () => {
         await expect(ensure()).resolves.toMatchObject({ version: 'v0.4.2' });
         expect(requested(RELEASES_API)).toBe(1);
         expect(stub.globalState.get(LATEST_TAG_CACHE_KEY)).toMatchObject({ tag: 'v0.4.2' });
-        expect(stub.globalState.get(API_ETAG_CACHE_KEY)).toEqual({ etag: '"abc"', tag: 'v0.4.2' });
+        expect(stub.globalState.get(API_ETAG_CACHE_KEY)).toEqual({ etag: '"abc"', tag: 'v0.4.2', limit: TOO_NEW });
         expect(fs.existsSync(path.join(getLibsRoot(context), '0.5.0'))).toBe(false);
     });
 
@@ -309,8 +309,12 @@ describe.skipIf(process.platform === 'win32')('ensureServer', () => {
         await expect(ensure()).resolves.toEqual({ path: executable, version: 'v0.4.2' });
     });
 
-    it('does not send a stored ETag whose tag is too new', async () => {
-        stub.globalState.set(API_ETAG_CACHE_KEY, { etag: '"abc"', tag: TOO_NEW });
+    it.each([
+        ['a higher limit', { tag: TOO_NEW, limit: 'v999.0.0' }],
+        ['a lower limit', { tag: 'v0.4.1', limit: 'v0.4.2' }],
+        ['no limit', { tag: 'v0.4.1' }],
+    ])('does not send an ETag stored with %s', async (_, stored) => {
+        stub.globalState.set(API_ETAG_CACHE_KEY, { etag: '"abc"', ...stored });
         const executable = installOnDisk('v0.4.2');
         net.routes.set(RELEASES_PAGE, redirectTo(TOO_NEW));
         net.routes.set(RELEASES_API, (headers: Record<string, string>) =>
@@ -379,7 +383,7 @@ describe.skipIf(process.platform === 'win32')('ensureServer', () => {
     });
 
     it('sends the stored ETag and reuses its tag on 304 Not Modified', async () => {
-        stub.globalState.set(API_ETAG_CACHE_KEY, { etag: '"abc"', tag: 'v0.4.1' });
+        stub.globalState.set(API_ETAG_CACHE_KEY, { etag: '"abc"', tag: 'v0.4.1', limit: TOO_NEW });
         const executable = installOnDisk('v0.4.1');
         net.routes.set(RELEASES_PAGE, 'network-error');
         net.routes.set(RELEASES_API, (headers: Record<string, string>) =>

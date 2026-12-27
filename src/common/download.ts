@@ -24,7 +24,7 @@ import {
     isWindows,
 } from './constants';
 import type { PlatformInfo } from './constants';
-import { isTooNew, parseServerVersion } from './compatTable';
+import { UNSUPPORTED_SERVER_VERSION, formatServerVersion, isTooNew, parseServerVersion } from './compatTable';
 import { fsapi } from './vscodeapi';
 import { isDeveloperMode } from './settings';
 
@@ -98,6 +98,8 @@ interface CachedLatestTag {
 interface CachedReleasesEtag {
     etag: string;
     tag: string;
+    /** UNSUPPORTED_SERVER_VERSION when the tag was picked. */
+    limit?: string;
 }
 
 /** The requested release does not have the file that was asked for. */
@@ -491,8 +493,9 @@ async function resolveLatestFromApi(context: vscode.ExtensionContext): Promise<s
     const platformInfo = getPlatformInfo();
     const url = `https://api.github.com/repos/${SERVER_REPO}/releases?per_page=100`;
     const storedEtag = context.globalState.get<CachedReleasesEtag>(API_ETAG_CACHE_KEY);
-    // Another version of the extension, with a higher limit, may have stored the tag.
-    const cachedEtag = storedEtag && !isTooNew(parseServerVersion(storedEtag.tag)) ? storedEtag : undefined;
+    // The tag depends on the limit, and another version of the extension may have stored it.
+    const limit = formatServerVersion(UNSUPPORTED_SERVER_VERSION);
+    const cachedEtag = storedEtag?.limit === limit ? storedEtag : undefined;
 
     const headers: Record<string, string> = { Accept: 'application/vnd.github+json' };
     if (cachedEtag) {
@@ -558,7 +561,7 @@ async function resolveLatestFromApi(context: vscode.ExtensionContext): Promise<s
     if (tag) {
         const etag = headerValue(response.headers, 'etag');
         if (etag) {
-            await context.globalState.update(API_ETAG_CACHE_KEY, { etag, tag });
+            await context.globalState.update(API_ETAG_CACHE_KEY, { etag, tag, limit } satisfies CachedReleasesEtag);
         }
         logger.info(`Newest release with a ${platformInfo.platform} archive is ${tag}.`);
         return tag;
