@@ -3,12 +3,13 @@
 ## [Unreleased]
 
 - Added the `semanticTokensRefresh` feature for hydrust server `v0.9.0`.
-- Added `missing-value` to the rules accepted by `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at information severity, an OmegaConf MISSING value (`???`).
+- Added `missing-value` to the rules accepted by `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at warning severity, an OmegaConf MISSING value (`???`).
 - Added `kwargs-argument` to the rules accepted by `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at hint severity, a key that is not a named parameter and is passed through `**kwargs`.
 - Added `unresolved-default` to the rules accepted by `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at warning severity, a defaults-list entry that selects an option its config group does not have.
 - Added `invalid-runtime-context` and `unsupported-override` to the rules accepted by `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.9.0`. `invalid-runtime-context` reports, at error severity, a runtime context that Hydra rejects. `unsupported-override` reports, at information severity, an override with a sweep function such as `range()`, `choice()` or `glob()`.
 - Added `no-runtime-context` to the rules accepted by `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at hint severity, a config with a defaults list that is checked with no runtime context.
 - Added `conflicting-fragment` to the rules accepted by `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at warning severity, a file marked as a fragment that a `config-name` of the project file names.
+- Added `missing-default` to the rules accepted by `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at warning severity, an option that the defaults list leaves as `???` in a config that `@hydra.main` runs, when no runtime context is declared.
 - Added `hydrust.rules`, which sets each diagnostic rule to `error`, `warning`, `information`, `hint` or `off`, for hydrust server `v0.9.0`; an older server only applies its `off` entries, and the log says so.
 
 ## [0.2.2]

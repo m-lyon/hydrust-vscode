@@ -74,7 +74,7 @@ Argument types depend on how your code calls `instantiate`. With `_convert_="all
 
 Hydra builds the [Output config](https://hydra.cc/docs/advanced/terminology/) consumed by your application from a primary config, a config search path and overrides. Hydrust calls this the **runtime context** of a launch, and when provided Hydrust can surface additional diagnostics.
 
-Declare a runtime context in one of these ways:
+Give a file a runtime context in one of these ways:
 
 - For one file, put a `run` directive in the file header. It takes Hydra's command line arguments: `-cp` (config path), `-cn` (config name), `-cd` (config directory), `--main` and overrides.
 
@@ -125,7 +125,18 @@ Declare a runtime context in one of these ways:
 
   Relative paths start at the directory of the project file.
 
-A file can have several runtime contexts: more than one `run` directive, more than one matching `[[context]]` block, or both. Hydrust checks the file in each of them.
+- For configs launched via `@hydra.main`, or Hydra's `initialize`, `initialize_config_module`, or `initialize_config_dir`, no additional declaration is needed, as Hydrust finds the Hydra calls in the Python files of the workspace.
+
+  Given the same workspace structure as above, this code gives a runtime context to `conf/config.yaml`:
+
+  ```python
+  with initialize(config_path="conf", version_base=None):
+      cfg = compose(config_name="config", overrides=["db=mysql"])
+  ```
+
+  Hydrust only reads arguments that are string literals, or module-level constants that hold string literals. `overrides` can also be a module-level list of strings.
+
+A file can have several runtime contexts, from one or more of these ways. Hydrust checks the file in each of them.
 
 #### Fragments
 
@@ -140,7 +151,7 @@ model:
   _target_: my_module.Model  # another config supplies the other arguments
 ```
 
-A fragment is incomplete on its own, so Hydrust does not report a missing argument when it checks the file alone. If a runtime context loads the fragment and the argument is still missing there, Hydrust reports it.
+A fragment is incomplete on its own, so Hydrust does not report a missing argument or a `???` value when it checks the file alone.
 
 Files in a config directory listed in `config-dir` are treated as fragments automatically if no `config-name` matches them.
 
