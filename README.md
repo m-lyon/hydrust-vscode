@@ -1,6 +1,6 @@
-# Hydrust
+# Hydrust VS Code Extension
 
-A VS Code extension providing intelligent language features for [Hydra](https://hydra.cc/) configuration files. Powered by a fast Rust-based language server.
+A VS Code extension providing intelligent language features for [Hydra](https://hydra.cc/) configuration files. Powered by a fast Rust-based language server [Hydrust](https://github.com/m-lyon/hydra-lsp).
 
 If you use Hydra's `_target_` pattern to instantiate Python objects from `yaml` config files, Hydrust gives you hover documentation, go-to-definition, diagnostics, signature help, and semantic highlighting. Supports the full set of Hydra special keys: `_target_`, `_args_`, `_partial_`, `_convert_`, and `_recursive_`.
 
@@ -29,6 +29,7 @@ Real-time validation of your Hydra configs:
 - Parameters provided both positionally via `_args_` and as keyword arguments
 - Argument values whose type the parameter does not accept
 - `yaml` syntax errors
+- [Defaults List](https://hydra.cc/docs/tutorials/structured_config/defaults/) entries that select a non-existent config, when a [runtime context](#runtime-contexts) is provided
 
 Set the severity of each diagnostic rule, or turn a rule off, with the `hydrust.rules` setting.
 
@@ -66,6 +67,63 @@ Argument types depend on how your code calls `instantiate`. With `_convert_="all
   ```
 
 - For all files, set `hydrust.defaultConvert` and `hydrust.defaultRecursive`.
+
+#### Runtime contexts
+
+> _Requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.9.0 or later._
+
+Hydra builds the config your code receives from a primary config, a config search path and overrides. Hydrust calls this the **runtime context** of a launch.
+
+The examples below use this layout:
+
+```text
+conf/
+  config.yaml
+  db/mysql.yaml
+  experiment/baseline.yaml
+```
+
+Declare a runtime context in one of these ways:
+
+- For one file, put a `run` directive in the file header. It takes Hydra's command line arguments: `-cp` (config path), `-cn` (config name), `-cd` (config directory), `--main` and overrides.
+
+  ```yaml
+  # conf/experiment/baseline.yaml
+
+  # @package _global_
+  # hydrust: run[-cp .. -cn config +experiment=baseline]
+
+  defaults:
+    - override /db: sqlite  # unresolved-default: `db` has no option `sqlite`
+  ```
+
+  A relative path starts at the directory of the file.
+
+- For many files, add a project file: `hydrust.toml`, or the `[tool.hydrust]` table of `pyproject.toml`. Hydrust looks for it in the workspace folder, then in each parent directory. `hydrust.toml` takes precedence if a directory has both.
+
+  ```toml
+  # hydrust.toml. In pyproject.toml, write [[tool.hydrust.context]].
+
+  [[context]]
+  config-path = "conf"
+  config-name = "config"
+  overrides = ["+experiment=*"]
+  ```
+
+  This block gives a runtime context to `conf/config.yaml`, and to each file in `conf/experiment/`, which runs as `+experiment=<file>`.
+
+  | Key | Meaning |
+  | --- | ------- |
+  | `main` | `module:function`. Its `@hydra.main` decorator gives the config path and the config name |
+  | `config-path` | The directory or `pkg://` package of the primary config (`-cp`) |
+  | `config-name` | The primary config (`-cn`): one name or a list. A name can be a glob |
+  | `config-dir` | An additional config directory (`-cd`). It can be a glob |
+  | `overrides` | The overrides of the launch |
+  | `exclude` | Files and directories the block does not apply to |
+
+  Relative paths start at the directory of the project file.
+
+A file can have several runtime contexts: more than one `run` directive, more than one matching `[[context]]` block, or both. Hydrust checks the file in each of them.
 
 ### Signature Help
 

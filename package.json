@@ -245,7 +245,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "A defaults-list entry selects an option that its config group does not have. The server reports it only for a config that has a context: a `[[context]]` block in `hydrust.toml` or `[tool.hydrust]` in `pyproject.toml`, or a `# hydrust: run[...]` header. Default: `warning`."
+              "markdownDescription": "A defaults-list entry selects an option that its config group does not have. The server reports it only for a config that has a runtime context. Default: `warning`."
             }
           },
           "additionalProperties": false
