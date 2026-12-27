@@ -24,6 +24,7 @@ import {
     isWindows,
 } from './constants';
 import type { PlatformInfo } from './constants';
+import { isTooNew, parseServerVersion } from './compatTable';
 import { fsapi } from './vscodeapi';
 import { isDeveloperMode } from './settings';
 
@@ -382,6 +383,10 @@ async function resolveLatestFromRedirect(): Promise<string | undefined> {
             logger.warn(`Ignoring unexpected latest release tag from ${url}: ${JSON.stringify(tag)}`);
             return undefined;
         }
+        if (isTooNew(parseServerVersion(tag))) {
+            logger.warn(`The latest server release ${tag} needs a newer version of this extension; looking for an older one.`);
+            return undefined;
+        }
         logger.info(`Latest release resolved to ${tag} from the GitHub releases page.`);
         return tag;
     } catch (err) {
@@ -438,7 +443,9 @@ export function pickReleaseForPlatform(releases: readonly ApiRelease[], platform
     const expectedAssetNames = getArchiveFileNameCandidates(platformInfo);
     const newestFirst = releases
         .filter((release): release is ApiRelease & { tag_name: string } =>
-            typeof release?.tag_name === 'string' && TAG_PATTERN.test(release.tag_name))
+            typeof release?.tag_name === 'string' &&
+            TAG_PATTERN.test(release.tag_name) &&
+            !isTooNew(parseServerVersion(release.tag_name)))
         .sort((a, b) => compareVersionsDesc(a.tag_name, b.tag_name));
     for (const release of newestFirst) {
         if (release.draft || release.prerelease || !Array.isArray(release.assets)) {
@@ -483,7 +490,9 @@ async function resolveLatestFromApi(context: vscode.ExtensionContext): Promise<s
 
     const platformInfo = getPlatformInfo();
     const url = `https://api.github.com/repos/${SERVER_REPO}/releases?per_page=100`;
-    const cachedEtag = context.globalState.get<CachedReleasesEtag>(API_ETAG_CACHE_KEY);
+    const storedEtag = context.globalState.get<CachedReleasesEtag>(API_ETAG_CACHE_KEY);
+    // Another version of the extension, with a higher limit, may have stored the tag.
+    const cachedEtag = storedEtag && !isTooNew(parseServerVersion(storedEtag.tag)) ? storedEtag : undefined;
 
     const headers: Record<string, string> = { Accept: 'application/vnd.github+json' };
     if (cachedEtag) {
@@ -861,10 +870,13 @@ async function installVersion(tag: string, context: vscode.ExtensionContext): Pr
     }
 }
 
-/** The tag in a time-stamped globalState entry, if it was written within the last `ttlMs`. */
+/**
+ * The tag in a time-stamped globalState entry, if it was written within the last
+ * `ttlMs` and is not too new. Another version of the extension may have stored it.
+ */
 function recentTag(context: vscode.ExtensionContext, key: string, ttlMs: number): string | undefined {
     const entry = context.globalState.get<CachedLatestTag>(key);
-    return entry && Date.now() - entry.checkedAt < ttlMs ? entry.tag : undefined;
+    return entry && Date.now() - entry.checkedAt < ttlMs && !isTooNew(parseServerVersion(entry.tag)) ? entry.tag : undefined;
 }
 
 /** Store a tag in a globalState entry, time-stamped for recentTag. */
@@ -880,6 +892,8 @@ function stampTag(context: vscode.ExtensionContext, key: string, tag: string): T
  * 3. the newest release with this platform's archive, from the GitHub API;
  * 4. the newest binary already installed;
  * 5. FALLBACK_SERVER_VERSION.
+ *
+ * Each step skips a version that is too new for this extension.
  *
  * Only a tag that was actually resolved from GitHub is cached, so a start that
  * fell back to 4 or 5 tries GitHub again next time.
@@ -1049,7 +1063,7 @@ export function compareVersionsDesc(tagA: string, tagB: string): number {
 
 /**
  * Scan the libs directory for any previously-installed binary and return the
- * path to the newest one (by semver). Returns undefined if none exists or the
+ * path to the newest supported one (by semver). Returns undefined if none exists or the
  * directory can't be read.
  *
  * Used as a fallback when the normal download/resolve path fails (e.g. no
@@ -1064,7 +1078,7 @@ export async function findExistingExecutable(
 ): Promise<InstalledServer | undefined> {
     const candidates: { version: string; execPath: string }[] = [];
     for (const entry of await listLibsRoot(getLibsRoot(context))) {
-        if (entry.startsWith('.')) {
+        if (entry.startsWith('.') || isTooNew(parseServerVersion(entry))) {
             continue;
         }
         const execPath = getExecutablePath(context, entry);

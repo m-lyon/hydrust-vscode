@@ -1,5 +1,6 @@
 // Rewrites FALLBACK_SERVER_VERSION in src/common/constants.ts to the newest
-// stable server release that has an archive for every supported platform.
+// stable server release that this extension supports and that has an archive for
+// every supported platform.
 // Run by the release workflow before packaging; set GITHUB_TOKEN to avoid the
 // unauthenticated API rate limit.
 
@@ -12,6 +13,9 @@ export const TAG_PATTERN = /^v?\d+\.\d+\.\d+[\w.-]*$/;
 
 /** Must match UNIFIED_BINARY_VERSION in src/common/compatTable.ts. */
 const UNIFIED_BINARY_VERSION = { major: 0, minor: 5, patch: 0 };
+
+/** Must match UNSUPPORTED_SERVER_VERSION in src/common/compatTable.ts. */
+const UNSUPPORTED_SERVER_VERSION = { major: 1, minor: 0, patch: 0 };
 
 /** Every platform/extension combination getPlatformInfo() in src/common/constants.ts can ask for. */
 const PLATFORM_TARGETS = [
@@ -73,9 +77,12 @@ export function compareTagsDesc(a, b) {
     return b.replace(/^v/, '').localeCompare(a.replace(/^v/, ''));
 }
 
-/** The highest stable release, by version, with every platform archive for its own naming era. */
+/** The highest supported stable release, by version, with every platform archive for its own naming era. */
 export function pickPinnableRelease(releases) {
-    const eligible = releases.filter((release) => typeof release.tag_name === 'string' && TAG_PATTERN.test(release.tag_name));
+    const eligible = releases.filter((release) =>
+        typeof release.tag_name === 'string' &&
+        TAG_PATTERN.test(release.tag_name) &&
+        !isAtLeast(parseVersion(release.tag_name), UNSUPPORTED_SERVER_VERSION));
     eligible.sort((a, b) => compareTagsDesc(a.tag_name, b.tag_name));
     for (const release of eligible) {
         if (release.draft || release.prerelease || !Array.isArray(release.assets)) {

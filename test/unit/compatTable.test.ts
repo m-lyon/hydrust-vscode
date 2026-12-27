@@ -13,6 +13,7 @@ import {
     FEATURE_SEMANTIC_TOKENS_REFRESH,
     FEATURE_WATCHED_FILES,
     MINIMUM_SERVER_VERSION,
+    UNSUPPORTED_SERVER_VERSION,
     RULE_COMPAT,
     RULE_LEVELS,
     SERVER_ARGS,
@@ -150,6 +151,7 @@ describe('the table itself', () => {
 
     it('keeps the anchor versions where the rest of the code expects them', () => {
         expect(MINIMUM_SERVER_VERSION).toEqual(v(0, 1, 0));
+        expect(UNSUPPORTED_SERVER_VERSION).toEqual(v(1, 0, 0));
         expect(CAPABILITY_NEGOTIATION_VERSION).toEqual(v(0, 4, 0));
         expect(ASSUMED_PRE_NEGOTIATION_VERSION).toEqual(v(0, 3, 0));
         expect(CLIENT_PROTOCOL_VERSION).toBe(1);

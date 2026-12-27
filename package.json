@@ -59,7 +59,7 @@
         },
         "hydrust.serverVersion": {
           "default": "latest",
-          "description": "The version of the Hydrust server to download. Use 'latest' for the most recent release, or specify a version like 'v0.1.0'. Only applicable if using the bundled executable.",
+          "description": "The version of the Hydrust server to download. Use 'latest' for the most recent release that this version of the extension supports, or specify a version like 'v0.1.0'. Only applicable if using the bundled executable.",
           "scope": "window",
           "type": "string"
         },

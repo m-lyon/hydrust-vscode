@@ -752,6 +752,25 @@ describe('what the user is told about an unsupported setting', () => {
         expect(warnings.some((line) => line.includes('not-a-rule'))).toBe(true);
     });
 
+    it.each([
+        ['known before launch', { version: 'v1.0.0' }],
+        ['only reported by the server', {}],
+    ])('warns once about a server that is too new, with a version %s', async (_, overrides) => {
+        const file = writeUnrunnableFile('new-server');
+        const compat = await ServerCompat.beforeLaunch(
+            binary(file, overrides),
+            SERVER_ID,
+            [],
+            undefined,
+            asExtensionContext(context)
+        );
+        await compat.afterLaunch(initializeResult({ version: '1.0.0' }), asExtensionContext(context));
+
+        expect(stub.messages).toHaveLength(1);
+        expect(stub.messages[0]).toMatchObject({ kind: 'warning' });
+        expect(stub.messages[0].message).toContain('v1.0.0 is too new');
+    });
+
     it('never interrupts the user, however much the server ignores', async () => {
         const compat = await compatWithComplaints('0.3.0', ['not-a-rule']);
         await makeReporter().update(compat);

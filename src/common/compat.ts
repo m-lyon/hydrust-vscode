@@ -14,6 +14,7 @@ import {
     RULE_LEVELS,
     RuleRewrite,
     SETTING_COMPAT,
+    UNSUPPORTED_SERVER_VERSION,
     ServerSource,
     ServerVersion,
     UnsupportedEntry,
@@ -22,6 +23,7 @@ import {
     compareServerVersions,
     formatServerVersion,
     isAtLeast,
+    isTooNew,
     parseHydrustCapabilities,
     parseServerVersion,
     readServerInfoVersion,
@@ -274,6 +276,15 @@ function findConfiguredSettings(serverId: string, resource: vscode.Uri | undefin
     return configured;
 }
 
+/** Tell the user that the server they chose needs a newer extension. Does not wait for an answer. */
+function warnTooNew(version: ServerVersion): void {
+    const message =
+        `${DISPLAY_NAME} server ${formatServerVersion(version)} is too new for this version of the extension. ` +
+        `Update the extension, or use a server older than ${formatServerVersion(UNSUPPORTED_SERVER_VERSION)}.`;
+    logger.warn(message);
+    void vscode.window.showWarningMessage(message);
+}
+
 /**
  * Everything known about one server run: which binary it is, what version, and
  * what it will quietly ignore.
@@ -352,6 +363,8 @@ export class ServerCompat {
                 `${DISPLAY_NAME} ${formatServerVersion(version)} is older than the minimum ` +
                 `supported ${formatServerVersion(MINIMUM_SERVER_VERSION)}.`
             );
+        } else if (isTooNew(version)) {
+            warnTooNew(version);
         }
 
         return new ServerCompat(binary, serverId, configuredSettings, configuredRules, version);
@@ -412,6 +425,9 @@ export class ServerCompat {
         if (reported) {
             if (!this.version || compareServerVersions(reported, this.version) !== 0) {
                 logger.info(`Server reported itself as ${formatServerVersion(reported)} during initialize.`);
+            }
+            if (isTooNew(reported) && !isTooNew(this.version)) {
+                warnTooNew(reported);
             }
             this.version = reported;
             // Remember it so the next launch can adjust the payload correctly
@@ -532,7 +548,7 @@ export class ServerCompat {
  * Owns the parts of the compatibility story that outlive a single server run:
  * the `when` clause contexts and the answer to "what is running right now".
  *
- * Nothing here interrupts the user. Everything the extension works out about a
+ * Nothing here interrupts the user. Everything this class works out about a
  * server goes to the log channel, which the "Show server info" command reveals
  * on demand.
  *
