@@ -2,7 +2,7 @@
 
 ## [0.2.3]
 
-- `hydrust.serverVersion: latest` now only downloads servers older than `v1.0.0`. A newer server that you install or pin still runs, with a warning to update the extension.
+- `hydrust.serverVersion: latest` now only downloads servers older than `v0.10.0`. A newer server that you install or pin still runs, with a warning to update the extension.
 - Added the `semanticTokensRefresh` feature for hydrust server `v0.9.0`.
 - Added `missing-value` to the rules accepted by `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at warning severity, an OmegaConf MISSING value (`???`).
 - Added `kwargs-argument` to the rules accepted by `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at hint severity, a key that is not a named parameter and is passed through `**kwargs`.

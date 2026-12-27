@@ -164,12 +164,13 @@ export const MINIMUM_SERVER_VERSION: ServerVersion = ver(0, 1, 0);
 /**
  * The first server version this client does not support.
  *
- * A server change that breaks released clients bumps the major version, so this
- * is the next major version. `latest` never resolves to it or anything newer. A
- * server the user chose still runs, with a warning. Raise this, and the copy in
- * scripts/pin-server-version.mjs, once the client works with the new version.
+ * Before v1, a server change that breaks released clients bumps the minor
+ * version, so this is the next minor version. `latest` never resolves to it or
+ * anything newer. A server the user chose still runs, with a warning. Raise this
+ * for each minor release of the server, once the client works with it.
+ * scripts/pin-server-version.mjs reads this line.
  */
-export const UNSUPPORTED_SERVER_VERSION: ServerVersion = ver(1, 0, 0);
+export const UNSUPPORTED_SERVER_VERSION: ServerVersion = ver(0, 10, 0);
 
 /** True for UNSUPPORTED_SERVER_VERSION, its prereleases, and anything newer. */
 export function isTooNew(version: ServerVersion | undefined): boolean {
