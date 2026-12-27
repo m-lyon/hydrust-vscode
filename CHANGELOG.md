@@ -1,6 +1,6 @@
 # Change Log
 
-## [Unreleased]
+## [0.2.3]
 
 - Added the `semanticTokensRefresh` feature for hydrust server `v0.9.0`.
 - Added `missing-value` to the rules accepted by `hydrust.disabledRules`, for hydrust server `v0.9.0`. It reports, at warning severity, an OmegaConf MISSING value (`???`).
