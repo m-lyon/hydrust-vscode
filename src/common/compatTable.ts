@@ -170,7 +170,7 @@ export const MINIMUM_SERVER_VERSION: ServerVersion = ver(0, 1, 0);
  * for each minor release of the server, once the client works with it.
  * scripts/pin-server-version.mjs reads this line.
  */
-export const UNSUPPORTED_SERVER_VERSION: ServerVersion = ver(0, 10, 0);
+export const UNSUPPORTED_SERVER_VERSION: ServerVersion = ver(0, 11, 0);
 
 /** True for UNSUPPORTED_SERVER_VERSION, its prereleases, and anything newer. */
 export function isTooNew(version: ServerVersion | undefined): boolean {

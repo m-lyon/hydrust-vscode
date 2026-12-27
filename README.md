@@ -14,6 +14,8 @@ Hover over a `_target_` value to see the resolved Python class or function signa
 
 Hover over an interpolation, such as `${db.port}`, to see its value.
 
+Hover over an argument of a `_target_` to see its type, its default value and its text from a Google-style docstring. This requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.10.0 or later.
+
 ### Go to Definition
 
 Jump directly from a `_target_` string in a Hydra `yaml` file to the corresponding Python source definition.

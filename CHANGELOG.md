@@ -1,5 +1,10 @@
 # Change Log
 
+## [Unreleased]
+
+- `hydrust.serverVersion: latest` now also downloads hydrust server `v0.10.0`, and stops before `v0.11.0`. In `v0.10.0`, some targets move from the `unresolved-import` rule to `unresolved-reference`, so check your `hydrust.rules` and `hydrust.disabledRules` settings.
+- Hover works on the arguments of a `_target_`, for hydrust server `v0.10.0`.
+
 ## [0.2.3]
 
 - `hydrust.serverVersion: latest` now only downloads servers older than `v0.10.0`. A newer server that you install or pin still runs, with a warning to update the extension.
