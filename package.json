@@ -99,7 +99,8 @@
               "no-runtime-context",
               "conflicting-fragment",
               "missing-default",
-              "incomplete-runtime-context"
+              "incomplete-runtime-context",
+              "unclear-import"
             ]
           },
           "type": "array"
@@ -318,13 +319,24 @@
                 "off"
               ],
               "markdownDescription": "Hydrust does not know a part of the composed config, so it does not check that part. Default: `hint`.\n\n_(requires hydrust v0.9.0 or later)_"
+            },
+            "unclear-import": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "information",
+                "hint",
+                "off"
+              ],
+              "markdownDescription": "Hydrust does not know if the launching code imports the `ConfigStore` call that stores a config, or which call runs last. Default: `information`.\n\n_(requires hydrust v0.9.0 or later)_"
             }
           },
           "additionalProperties": false
         },
         "hydrust.numThreads": {
           "default": 0,
-          "markdownDescription": "Total number of threads the server runs, including the one that handles the protocol itself. The rest are split between a latency pool (hover, completion, semantic tokens) and a worker pool (diagnostics).\n\nSet to 0 for a default the server picks to fit the machine. 1 and 2 are not offered: each pool needs a thread of its own once the protocol thread is accounted for.\n\n_(requires hydrust v0.4.0 or later)_",
+          "markdownDescription": "Total number of threads the server runs, including the one that handles the protocol itself. The rest are split between a latency pool (hover, completion, semantic tokens) and a worker pool (diagnostics). The search of installed packages briefly uses more.\n\nSet to 0 for a default the server picks to fit the machine. 1 and 2 are not offered: each pool needs a thread of its own once the protocol thread is accounted for.\n\n_(requires hydrust v0.4.0 or later)_",
           "enum": [
             0,
             3,
@@ -409,6 +421,12 @@
         "hydrust.enableDiagnostics": {
           "default": true,
           "markdownDescription": "Enable diagnostics (error/warning reporting).\n\n_(requires hydrust v0.2.0 or later)_",
+          "scope": "resource",
+          "type": "boolean"
+        },
+        "hydrust.enableConfigStore": {
+          "default": true,
+          "markdownDescription": "Read the configs that Python code stores in `ConfigStore`. Turn this off for a project that does not use `ConfigStore`, so that Hydrust does not search the installed packages for it. This makes the server faster, most of all on a slow file system.\n\n_(requires hydrust v0.9.0 or later)_",
           "scope": "resource",
           "type": "boolean"
         },

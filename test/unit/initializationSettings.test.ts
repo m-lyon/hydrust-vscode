@@ -18,6 +18,7 @@ function settings(overrides: Partial<ExtensionSettings> = {}): ExtensionSettings
         enableGotoDefinition: true,
         enableSemanticTokens: true,
         enableDiagnostics: true,
+        enableConfigStore: true,
         numThreads: 0,
         defaultConvert: 'none',
         defaultRecursive: true,
@@ -36,6 +37,7 @@ describe('buildInitializationSettings', () => {
                 enableGotoDefinition: false,
                 enableSemanticTokens: false,
                 enableDiagnostics: false,
+                enableConfigStore: false,
             })
         );
 
@@ -47,6 +49,7 @@ describe('buildInitializationSettings', () => {
             enableGotoDefinition: false,
             enableSemanticTokens: false,
             enableDiagnostics: false,
+            enableConfigStore: false,
         });
     });
 
@@ -100,6 +103,7 @@ describe('buildInitializationSettings', () => {
             'defaultRecursive',
             'disabledRules',
             'enableCompletion',
+            'enableConfigStore',
             'enableDiagnostics',
             'enableGotoDefinition',
             'enableHover',

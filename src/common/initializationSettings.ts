@@ -23,6 +23,7 @@ export function buildInitializationSettings(settings: ExtensionSettings): Record
         enableGotoDefinition: settings.enableGotoDefinition,
         enableSemanticTokens: settings.enableSemanticTokens,
         enableDiagnostics: settings.enableDiagnostics,
+        enableConfigStore: settings.enableConfigStore,
         numThreads: settings.numThreads > 0 ? settings.numThreads : undefined,
         defaultConvert: settings.defaultConvert,
         defaultRecursive: settings.defaultRecursive,

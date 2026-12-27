@@ -18,6 +18,8 @@ Jump directly from a `_target_` string in a Hydra `yaml` file to the correspondi
 
 Go to definition works on each segment of a `_target_`. In `pkg.models.Model.from_config`, `pkg` opens the package, `models` opens the module, and `Model` opens the class.
 
+On a defaults-list entry that selects a config from `ConfigStore`, it opens the dataclass, or the `store` call. This needs a [runtime context](#runtime-contexts).
+
 ### Diagnostics
 
 Real-time validation of your Hydra configs:
@@ -68,7 +70,15 @@ Argument types depend on how your code calls `instantiate`. With `_convert_="all
 
 - For all files, set `hydrust.defaultConvert` and `hydrust.defaultRecursive`.
 
-#### Runtime contexts
+### Signature Help
+
+Displays parameter information as you type, showing parameter names, types, and default values. Supports both keyword parameters for `_target_` and positional arguments within `_args_` sequences.
+
+### Semantic Highlighting
+
+Provides rich syntax highlighting for Hydra `yaml` files, colouring module paths, class, function and method names, parameter keys, and values with distinct token types.
+
+### Runtime contexts
 
 > _Requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.9.0 or later._
 
@@ -76,7 +86,7 @@ Hydra builds the [Output config](https://hydra.cc/docs/advanced/terminology/) co
 
 Give a file a runtime context in one of these ways:
 
-- For one file, put a `run` directive in the file header. It takes Hydra's command line arguments: `-cp` (config path), `-cn` (config name), `-cd` (config directory), `--main` and overrides.
+- For one file, put a `run` directive in the file header. It takes Hydra's command line arguments: `-cp` (config path), `-cn` (config name), `-cd` (config directory) and overrides. It must also name the code that launches the config: `--main module:function` for a `@hydra.main` function, or `--compose module:function` for a function that calls `compose`.
 
   Given the following workspace structure:
 
@@ -85,13 +95,14 @@ Give a file a runtime context in one of these ways:
     config.yaml
     db/mysql.yaml
     experiment/baseline.yaml
+  my_app/cli.py
   ```
 
   A runtime context for `conf/experiment/baseline.yaml` can be declared in the file itself:
 
   ```yaml
   # @package _global_
-  # hydrust: run[-cp .. -cn config +experiment=baseline]
+  # hydrust: run[--main my_app.cli:main -cp .. -cn config +experiment=baseline]
 
   defaults:
     - override /db: sqlite  # unresolved-default: `db` has no option `sqlite`
@@ -107,6 +118,7 @@ Give a file a runtime context in one of these ways:
   # hydrust.toml. In pyproject.toml, write [[tool.hydrust.context]].
 
   [[context]]
+  main = "my_app.cli:main"
   config-path = "conf"
   config-name = "config"
   overrides = ["+experiment=*"]
@@ -117,6 +129,7 @@ Give a file a runtime context in one of these ways:
   | Key | Meaning |
   | --- | ------- |
   | `main` | `module:function`. Its `@hydra.main` decorator gives the config path and the config name |
+  | `compose` | `module:function`. Its `compose` call gives the config path and the config name. A block has either `main` or `compose` |
   | `config-path` | The directory or `pkg://` package of the primary config (`-cp`) |
   | `config-name` | The primary config (`-cn`): one name or a list. A name can be a glob |
   | `config-dir` | An additional config directory (`-cd`). It can be a glob |
@@ -155,13 +168,14 @@ A fragment is incomplete on its own, so Hydrust does not report a missing argume
 
 Files in a config directory listed in `config-dir` are treated as fragments automatically if no `config-name` matches them.
 
-### Signature Help
+### `ConfigStore` support
 
-Displays parameter information as you type, showing parameter names, types, and default values. Supports both keyword parameters for `_target_` and positional arguments within `_args_` sequences.
+Hydrust provides partial support for configs that use the `ConfigStore` API. It has the following limitations:
 
-### Semantic Highlighting
+- Only `ConfigStore` instances that are reachable through a runtime context, or discoverable from a `@hydra.main` or `compose` function in the workspace, are read.
+- To find `ConfigStore` instances, Hydrust only follows imports one level deep. That is, it will follow imports from your own code into installed packages, but **not from one installed package into another**. It also **does not read** `hydra-zen` stores, or `store` calls on an object that a function returns.
 
-Provides rich syntax highlighting for Hydra `yaml` files, colouring module paths, class, function and method names, parameter keys, and values with distinct token types.
+If your project does not use the `ConfigStore` API, you can turn off `hydrust.enableConfigStore` for more efficient diagnostics.
 
 ## Python Environment Detection
 
