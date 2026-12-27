@@ -303,16 +303,22 @@ describe('buildCompatReport in fallback mode', () => {
         expect(report.unsupportedRules[0].reason).toContain('added in hydrust v0.9.0');
     });
 
-    it('reports invalid-runtime-context and unsupported-override on a server older than v0.9.0', () => {
+    it('reports invalid-runtime-context, unsupported-override and no-runtime-context on a server older than v0.9.0', () => {
         const report = buildCompatReport({
             version: v(0, 8, 0),
             configuredSettings: ['disabledRules'],
-            configuredRules: ['invalid-argument-type', 'invalid-runtime-context', 'unsupported-override'],
+            configuredRules: [
+                'invalid-argument-type',
+                'invalid-runtime-context',
+                'unsupported-override',
+                'no-runtime-context',
+            ],
         });
 
         expect(report.unsupportedRules.map((entry) => entry.name)).toEqual([
             'invalid-runtime-context',
             'unsupported-override',
+            'no-runtime-context',
         ]);
         for (const entry of report.unsupportedRules) {
             expect(entry.reason).toContain('added in hydrust v0.9.0');
