@@ -414,13 +414,13 @@
         },
         "hydrust.enableHover": {
           "default": true,
-          "markdownDescription": "Enable hover information for hydra targets and interpolations.\n\n_(requires hydrust v0.2.0 or later)_",
+          "markdownDescription": "Enable hover information for hydra targets, their arguments and interpolations.\n\n_(requires hydrust v0.2.0 or later)_",
           "scope": "resource",
           "type": "boolean"
         },
         "hydrust.enableCompletion": {
           "default": true,
-          "markdownDescription": "Enable auto-completion for hydra targets and interpolations.\n\n_(requires hydrust v0.2.0 or later)_",
+          "markdownDescription": "Enable auto-completion for `_target_` paths, arguments, defaults-list entries and interpolations.\n\n_(requires hydrust v0.2.0 or later; interpolations require v0.9.0, and the others v0.10.0)_",
           "scope": "resource",
           "type": "boolean"
         },

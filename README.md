@@ -2,7 +2,7 @@
 
 A VS Code extension providing intelligent language features for [Hydra](https://hydra.cc/) configuration files. Powered by a fast Rust-based language server [Hydrust](https://github.com/m-lyon/hydra-lsp).
 
-If you use Hydra's `_target_` pattern to instantiate Python objects from `yaml` config files, Hydrust gives you hover documentation, go-to-definition, diagnostics, signature help, and semantic highlighting. Supports the full set of Hydra special keys: `_target_`, `_args_`, `_partial_`, `_convert_`, and `_recursive_`.
+If you use Hydra's `_target_` pattern to instantiate Python objects from `yaml` config files, Hydrust gives you hover documentation, go-to-definition, completion, diagnostics, signature help, and semantic highlighting. Supports the full set of Hydra special keys: `_target_`, `_args_`, `_partial_`, `_convert_`, and `_recursive_`.
 
 ## Features
 
@@ -78,6 +78,10 @@ Argument types depend on how your code calls `instantiate`. With `_convert_="all
   ```
 
 - For all files, set `hydrust.defaultConvert` and `hydrust.defaultRecursive`.
+
+### Completion
+
+Suggests `_target_` paths, argument names and values, and the groups and options of a defaults list. This requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.10.0 or later. The keys of an interpolation are also suggested, from v0.9.0.
 
 ### Signature Help
 

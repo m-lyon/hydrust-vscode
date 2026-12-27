@@ -4,6 +4,8 @@
 
 - `hydrust.serverVersion: latest` now also downloads hydrust server `v0.10.0`, and stops before `v0.11.0`. In `v0.10.0`, some targets move from the `unresolved-import` rule to `unresolved-reference`, so check your `hydrust.rules` and `hydrust.disabledRules` settings.
 - Hover works on the arguments of a `_target_`, for hydrust server `v0.10.0`.
+- Completion suggests `_target_` paths, argument names and values, and defaults-list groups and options, for hydrust server `v0.10.0`.
+- A dataclass `_target_` takes its fields as arguments, for hydrust server `v0.10.0`. An unknown or missing argument of a dataclass is now an error.
 
 ## [0.2.3]
 
