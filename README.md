@@ -83,6 +83,10 @@ Argument types depend on how your code calls `instantiate`. With `_convert_="all
 
 Suggests `_target_` paths, argument names and values, and the groups and options of a defaults list. This requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.10.0 or later. The keys of an interpolation are also suggested, from v0.9.0.
 
+### Rename
+
+Rename Symbol (`F2`) works on the keys, groups and options of a config. This requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.10.0 or later. It changes the name in every config that uses it, and renames the directory of a group or the file of an option.
+
 ### Signature Help
 
 Displays parameter information as you type, showing parameter names, types, and default values. Supports both keyword parameters for `_target_` and positional arguments within `_args_` sequences.

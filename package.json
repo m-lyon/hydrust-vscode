@@ -448,6 +448,12 @@
           "scope": "resource",
           "type": "boolean"
         },
+        "hydrust.enableRename": {
+          "default": true,
+          "markdownDescription": "Enable the rename of keys, groups and options in every config that uses them.\n\n_(requires hydrust v0.10.0 or later)_",
+          "scope": "resource",
+          "type": "boolean"
+        },
         "hydrust.enableConfigStore": {
           "default": true,
           "markdownDescription": "Read the configs that Python code stores in `ConfigStore`. Turn this off for a project that does not use `ConfigStore`, so that Hydrust does not search the installed packages for it. This makes the server faster, most of all on a slow file system.\n\n_(requires hydrust v0.9.0 or later)_",
