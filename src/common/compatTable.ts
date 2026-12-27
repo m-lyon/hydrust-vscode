@@ -382,6 +382,16 @@ export const RULE_COMPAT: readonly RuleCompat[] = [
         since: ver(0, 9, 0),
         evidence: 'v0.9.0 src/rules.rs (UnresolvedDefault) — new in v0.9.0.',
     },
+    {
+        code: 'invalid-runtime-context',
+        since: ver(0, 9, 0),
+        evidence: 'v0.9.0 src/rules.rs (InvalidRuntimeContext) — new in v0.9.0.',
+    },
+    {
+        code: 'unsupported-override',
+        since: ver(0, 9, 0),
+        evidence: 'v0.9.0 src/rules.rs (UnsupportedOverride) — new in v0.9.0.',
+    },
 ];
 
 /** Optional server behaviours the extension may want to branch on. */
