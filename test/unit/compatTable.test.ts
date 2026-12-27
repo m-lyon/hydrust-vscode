@@ -292,6 +292,17 @@ describe('buildCompatReport in fallback mode', () => {
         expect(report.unsupportedRules[0].reason).toContain('added in hydrust v0.9.0');
     });
 
+    it('reports unresolved-default on a server older than v0.9.0', () => {
+        const report = buildCompatReport({
+            version: v(0, 8, 0),
+            configuredSettings: ['disabledRules'],
+            configuredRules: ['invalid-argument-type', 'unresolved-default'],
+        });
+
+        expect(report.unsupportedRules.map((entry) => entry.name)).toEqual(['unresolved-default']);
+        expect(report.unsupportedRules[0].reason).toContain('added in hydrust v0.9.0');
+    });
+
     it('stays quiet about a renamed rule that was rewritten instead', () => {
         const report = buildCompatReport({
             version: v(0, 2, 0),
