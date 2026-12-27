@@ -1,5 +1,6 @@
 // Rewrites FALLBACK_SERVER_VERSION in src/common/constants.ts to the newest
-// stable server release that has an archive for every supported platform.
+// stable server release that this extension supports and that has an archive for
+// every supported platform.
 // Run by the release workflow before packaging; set GITHUB_TOKEN to avoid the
 // unauthenticated API rate limit.
 
@@ -73,9 +74,21 @@ export function compareTagsDesc(a, b) {
     return b.replace(/^v/, '').localeCompare(a.replace(/^v/, ''));
 }
 
-/** The highest stable release, by version, with every platform archive for its own naming era. */
-export function pickPinnableRelease(releases) {
-    const eligible = releases.filter((release) => typeof release.tag_name === 'string' && TAG_PATTERN.test(release.tag_name));
+/** Read UNSUPPORTED_SERVER_VERSION from the source of src/common/compatTable.ts. */
+export function readUnsupportedVersion(source) {
+    const match = /export const UNSUPPORTED_SERVER_VERSION: ServerVersion = ver\((\d+), (\d+), (\d+)\);/.exec(source);
+    if (!match) {
+        throw new Error('UNSUPPORTED_SERVER_VERSION declaration not found');
+    }
+    return { major: Number(match[1]), minor: Number(match[2]), patch: Number(match[3]) };
+}
+
+/** The highest stable release below `unsupported`, by version, with every platform archive for its own naming era. */
+export function pickPinnableRelease(releases, unsupported) {
+    const eligible = releases.filter((release) =>
+        typeof release.tag_name === 'string' &&
+        TAG_PATTERN.test(release.tag_name) &&
+        !isAtLeast(parseVersion(release.tag_name), unsupported));
     eligible.sort((a, b) => compareTagsDesc(a.tag_name, b.tag_name));
     for (const release of eligible) {
         if (release.draft || release.prerelease || !Array.isArray(release.assets)) {
@@ -97,7 +110,9 @@ export function rewritePin(source, tag) {
 }
 
 async function main() {
-    const constantsPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/common/constants.ts');
+    const sourceDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/common');
+    const constantsPath = path.join(sourceDir, 'constants.ts');
+    const unsupported = readUnsupportedVersion(await readFile(path.join(sourceDir, 'compatTable.ts'), 'utf8'));
     const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'hydrust-vscode-release' };
     if (process.env.GITHUB_TOKEN) {
         headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
@@ -107,9 +122,9 @@ async function main() {
     if (!response.ok) {
         throw new Error(`GitHub releases API returned ${response.status}`);
     }
-    const tag = pickPinnableRelease(await response.json());
+    const tag = pickPinnableRelease(await response.json(), unsupported);
     if (!tag) {
-        throw new Error('No stable release has an archive for every platform');
+        throw new Error('No supported stable release has an archive for every platform');
     }
 
     const source = await readFile(constantsPath, 'utf8');

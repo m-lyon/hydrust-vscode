@@ -162,6 +162,22 @@ export function serverExecutableName(version: ServerVersion | undefined): string
 export const MINIMUM_SERVER_VERSION: ServerVersion = ver(0, 1, 0);
 
 /**
+ * The first server version this client does not support.
+ *
+ * Before v1, a server change that breaks released clients bumps the minor
+ * version, so this is the next minor version. `latest` never resolves to it or
+ * anything newer. A server the user chose still runs, with a warning. Raise this
+ * for each minor release of the server, once the client works with it.
+ * scripts/pin-server-version.mjs reads this line.
+ */
+export const UNSUPPORTED_SERVER_VERSION: ServerVersion = ver(0, 10, 0);
+
+/** True for UNSUPPORTED_SERVER_VERSION, its prereleases, and anything newer. */
+export function isTooNew(version: ServerVersion | undefined): boolean {
+    return version !== undefined && isAtLeast(version, UNSUPPORTED_SERVER_VERSION);
+}
+
+/**
  * The highest `experimental.hydrust.protocolVersion` this extension knows how
  * to read. A server reporting a higher number is newer than this client, which
  * is worth a log line but is not an error.

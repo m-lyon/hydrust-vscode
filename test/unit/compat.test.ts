@@ -13,7 +13,12 @@ import {
     ServerCompat,
     probeBinaryVersion,
 } from '../../src/common/compat';
-import { FEATURE_PULL_DIAGNOSTICS, FEATURE_WATCHED_FILES } from '../../src/common/compatTable';
+import {
+    FEATURE_PULL_DIAGNOSTICS,
+    FEATURE_WATCHED_FILES,
+    UNSUPPORTED_SERVER_VERSION,
+    formatServerVersion,
+} from '../../src/common/compatTable';
 import {
     InspectResult,
     createStubExtensionContext,
@@ -23,6 +28,7 @@ import {
 } from '../stubs/vscode';
 
 const SERVER_ID = 'hydrust';
+const TOO_NEW = formatServerVersion(UNSUPPORTED_SERVER_VERSION);
 
 /**
  * Scripts that stand in for a server binary all live in one temp directory so
@@ -750,6 +756,25 @@ describe('what the user is told about an unsupported setting', () => {
         const warnings = stub.logs.filter((line) => line.startsWith('warn:'));
         expect(warnings.some((line) => line.includes('hydrust.numThreads'))).toBe(true);
         expect(warnings.some((line) => line.includes('not-a-rule'))).toBe(true);
+    });
+
+    it.each([
+        ['known before launch', { version: TOO_NEW }],
+        ['only reported by the server', {}],
+    ])('warns once about a server that is too new, with a version %s', async (_, overrides) => {
+        const file = writeUnrunnableFile('new-server');
+        const compat = await ServerCompat.beforeLaunch(
+            binary(file, overrides),
+            SERVER_ID,
+            [],
+            undefined,
+            asExtensionContext(context)
+        );
+        await compat.afterLaunch(initializeResult({ version: TOO_NEW }), asExtensionContext(context));
+
+        expect(stub.messages).toHaveLength(1);
+        expect(stub.messages[0]).toMatchObject({ kind: 'warning' });
+        expect(stub.messages[0].message).toContain(`${TOO_NEW} is too new`);
     });
 
     it('never interrupts the user, however much the server ignores', async () => {

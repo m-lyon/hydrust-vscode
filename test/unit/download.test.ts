@@ -116,9 +116,11 @@ import {
     getLibsRoot,
     getPlatformInfo,
 } from '../../src/common/constants';
-import { LEGACY_BINARY_NAME } from '../../src/common/compatTable';
-import { TAG_PATTERN as SCRIPT_TAG_PATTERN, compareTagsDesc, pickPinnableRelease, platformAssetsFor, rewritePin } from '../../scripts/pin-server-version.mjs';
+import { LEGACY_BINARY_NAME, UNSUPPORTED_SERVER_VERSION, formatServerVersion, isTooNew, parseServerVersion } from '../../src/common/compatTable';
+import { TAG_PATTERN as SCRIPT_TAG_PATTERN, compareTagsDesc, pickPinnableRelease, platformAssetsFor, readUnsupportedVersion, rewritePin } from '../../scripts/pin-server-version.mjs';
 import { createStubExtensionContext, resetVscodeStub, stub } from '../stubs/vscode';
+
+const TOO_NEW = formatServerVersion(UNSUPPORTED_SERVER_VERSION);
 
 const RELEASES_PAGE = 'https://github.com/m-lyon/hydra-lsp/releases/latest';
 const RELEASES_API = 'https://api.github.com/repos/m-lyon/hydra-lsp/releases?per_page=100';
@@ -251,7 +253,7 @@ describe.skipIf(process.platform === 'win32')('ensureServer', () => {
         await expect(ensure()).resolves.toMatchObject({ version: 'v0.4.2' });
         expect(requested(RELEASES_API)).toBe(1);
         expect(stub.globalState.get(LATEST_TAG_CACHE_KEY)).toMatchObject({ tag: 'v0.4.2' });
-        expect(stub.globalState.get(API_ETAG_CACHE_KEY)).toEqual({ etag: '"abc"', tag: 'v0.4.2' });
+        expect(stub.globalState.get(API_ETAG_CACHE_KEY)).toEqual({ etag: '"abc"', tag: 'v0.4.2', limit: TOO_NEW });
         expect(fs.existsSync(path.join(getLibsRoot(context), '0.5.0'))).toBe(false);
     });
 
@@ -280,6 +282,62 @@ describe.skipIf(process.platform === 'win32')('ensureServer', () => {
         await expect(ensure()).resolves.toMatchObject({ version: FALLBACK_SERVER_VERSION });
         expect(requested(assetUrl('v0.9.0'))).toBe(1);
         expect(requested(RELEASES_API)).toBe(1);
+    });
+
+    it('installs the newest supported release when the latest one is too new', async () => {
+        net.routes.set(RELEASES_PAGE, redirectTo(TOO_NEW));
+        net.routes.set(RELEASES_API, {
+            status: 200,
+            body: JSON.stringify([
+                { tag_name: TOO_NEW, assets: [{ name: getArchiveFileName(getPlatformInfo(), TOO_NEW) }] },
+                { tag_name: 'v0.4.2', assets: [{ name: assetName() }] },
+            ]),
+        });
+        publishRelease('v0.4.2');
+
+        await expect(ensure()).resolves.toMatchObject({ version: 'v0.4.2' });
+        expect(requested(assetUrl(TOO_NEW))).toBe(0);
+        expect(stub.globalState.get(LATEST_TAG_CACHE_KEY)).toMatchObject({ tag: 'v0.4.2' });
+    });
+
+    it('ignores a cached latest tag that is too new, even when it is installed', async () => {
+        installOnDisk(TOO_NEW);
+        const executable = installOnDisk('v0.4.2');
+        stub.globalState.set(LATEST_TAG_CACHE_KEY, { tag: TOO_NEW, checkedAt: Date.now() });
+        net.routes.set(RELEASES_PAGE, redirectTo('v0.4.2'));
+
+        await expect(ensure()).resolves.toEqual({ path: executable, version: 'v0.4.2' });
+    });
+
+    it.each([
+        ['a higher limit', { tag: TOO_NEW, limit: 'v999.0.0' }],
+        ['a lower limit', { tag: 'v0.4.1', limit: 'v0.4.2' }],
+        ['no limit', { tag: 'v0.4.1' }],
+    ])('does not send an ETag stored with %s', async (_, stored) => {
+        stub.globalState.set(API_ETAG_CACHE_KEY, { etag: '"abc"', ...stored });
+        const executable = installOnDisk('v0.4.2');
+        net.routes.set(RELEASES_PAGE, redirectTo(TOO_NEW));
+        net.routes.set(RELEASES_API, (headers: Record<string, string>) =>
+            headers['If-None-Match']
+                ? { status: 304 }
+                : { status: 200, body: JSON.stringify([{ tag_name: 'v0.4.2', assets: [{ name: assetName() }] }]) }
+        );
+
+        await expect(ensure()).resolves.toEqual({ path: executable, version: 'v0.4.2' });
+        expect(stub.globalState.get(LATEST_TAG_CACHE_KEY)).toMatchObject({ tag: 'v0.4.2' });
+    });
+
+    it('does not fall back to an installed server that is too new', async () => {
+        installOnDisk(TOO_NEW);
+        const executable = installOnDisk('v0.3.0');
+
+        await expect(ensure()).resolves.toEqual({ path: executable, version: 'v0.3.0' });
+    });
+
+    it('uses a pinned version that is too new', async () => {
+        const executable = installOnDisk(TOO_NEW);
+
+        await expect(ensure(TOO_NEW)).resolves.toEqual({ path: executable, version: TOO_NEW });
     });
 
     it('skips prereleases when looking for a release through the API', async () => {
@@ -325,7 +383,7 @@ describe.skipIf(process.platform === 'win32')('ensureServer', () => {
     });
 
     it('sends the stored ETag and reuses its tag on 304 Not Modified', async () => {
-        stub.globalState.set(API_ETAG_CACHE_KEY, { etag: '"abc"', tag: 'v0.4.1' });
+        stub.globalState.set(API_ETAG_CACHE_KEY, { etag: '"abc"', tag: 'v0.4.1', limit: TOO_NEW });
         const executable = installOnDisk('v0.4.1');
         net.routes.set(RELEASES_PAGE, 'network-error');
         net.routes.set(RELEASES_API, (headers: Record<string, string>) =>
@@ -896,8 +954,8 @@ describe('pickReleaseForPlatform', () => {
         ({ tag_name, assets: [{ name: getArchiveFileName(info, tag_name) }], ...extra });
 
     it('picks the newest release whatever order the listing is in', () => {
-        const releases = [release('v0.3.0'), release('v0.10.0'), release('v0.4.0')];
-        expect(pickReleaseForPlatform(releases, info)).toBe('v0.10.0');
+        const releases = [release('v0.4.2'), release('v0.4.10'), release('v0.4.9')];
+        expect(pickReleaseForPlatform(releases, info)).toBe('v0.4.10');
     });
 
     it('skips drafts and prereleases', () => {
@@ -965,9 +1023,19 @@ describe('the release pin script', () => {
                 { tag_name: 'v0.5.0', assets: legacy.slice(1) },
                 { tag_name: 'v0.4.2', assets: legacy },
                 { tag_name: 'v0.4.1', assets: legacy },
-            ])
+            ], UNSUPPORTED_SERVER_VERSION)
         ).toBe('v0.4.2');
-        expect(pickPinnableRelease([])).toBeUndefined();
+        expect(pickPinnableRelease([], UNSUPPORTED_SERVER_VERSION)).toBeUndefined();
+    });
+
+    it('stops at the same version as the extension', () => {
+        const source = fs.readFileSync(path.resolve(__dirname, '../../src/common/compatTable.ts'), 'utf8');
+        const unsupported = readUnsupportedVersion(source);
+        const release = (tag: string) => ({ tag_name: tag, assets: platformAssetsFor(tag).map((name) => ({ name })) });
+
+        expect(unsupported).toEqual(UNSUPPORTED_SERVER_VERSION);
+        expect(pickPinnableRelease([release(TOO_NEW), release('v0.9.0')], unsupported)).toBe('v0.9.0');
+        expect(isTooNew(parseServerVersion(FALLBACK_SERVER_VERSION))).toBe(false);
     });
 
     it('picks a release named the new way once the naming era moves on', () => {
@@ -977,12 +1045,12 @@ describe('the release pin script', () => {
             pickPinnableRelease([
                 { tag_name: 'v0.5.0', assets: unified },
                 { tag_name: 'v0.4.2', assets: legacy },
-            ])
+            ], UNSUPPORTED_SERVER_VERSION)
         ).toBe('v0.5.0');
         // A v0.5.0+ release only carrying the old asset names is incomplete for
         // its own era, even though the names happen to exist as strings.
         expect(
-            pickPinnableRelease([{ tag_name: 'v0.5.0', assets: legacy }])
+            pickPinnableRelease([{ tag_name: 'v0.5.0', assets: legacy }], UNSUPPORTED_SERVER_VERSION)
         ).toBeUndefined();
     });
 
