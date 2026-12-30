@@ -7,7 +7,7 @@
 - Completion suggests `_target_` paths, argument names and values, and defaults-list groups and options, for hydrust server `v0.10.0`.
 - A dataclass `_target_` takes its fields as arguments, for hydrust server `v0.10.0`. An unknown or missing argument of a dataclass is now an error.
 - Rename Symbol works on the keys, groups and options of a config, in every config that uses them, for hydrust server `v0.10.0`. `hydrust.enableRename` turns it off.
-- Replaced the rule `unclear-import` with `unclear-python` in `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.10.0`. It also reports a `_target_` with several definitions, such as one in each branch of an `if`. If you set `unclear-import`, change it to `unclear-python`: the extension sends the old name to a `v0.9.0` server.
+- Replaced the rule `unclear-import` with `unclear-python` in `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.10.0`. It also reports a `_target_` or a `ConfigStore` schema with several definitions, such as one in each branch of an `if`. If you set `unclear-import`, change it to `unclear-python`: the extension sends the old name to a `v0.9.0` server.
 
 ## [0.2.3]
 

@@ -331,7 +331,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "Hydrust reads your Python code but does not run it, so it cannot tell which of several definitions a `_target_` uses, or if the launching code imports the `ConfigStore` call that stores a config. Default: `information`.\n\n_(requires hydrust v0.10.0 or later)_"
+              "markdownDescription": "Hydrust reads your Python code but does not run it, so it cannot tell which of several definitions a `_target_` or a `ConfigStore` schema uses, or if the launching code imports the `ConfigStore` call that stores a config. Default: `information`.\n\n_(requires hydrust v0.10.0 or later)_"
             },
             "unresolved-interpolation": {
               "type": "string",
