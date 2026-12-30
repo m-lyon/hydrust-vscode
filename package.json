@@ -100,7 +100,7 @@
               "conflicting-fragment",
               "missing-default",
               "incomplete-runtime-context",
-              "unclear-python",
+              "not-statically-known",
               "unresolved-interpolation",
               "unsupported-resolver"
             ]
@@ -322,7 +322,7 @@
               ],
               "markdownDescription": "Hydrust does not know a part of the composed config, so it does not check that part. Default: `hint`.\n\n_(requires hydrust v0.9.0 or later)_"
             },
-            "unclear-python": {
+            "not-statically-known": {
               "type": "string",
               "enum": [
                 "error",

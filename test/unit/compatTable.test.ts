@@ -563,10 +563,10 @@ describe('buildCompatReport in authoritative mode', () => {
 });
 
 describe('transformDisabledRules', () => {
-    it('rewrites unclear-python to unclear-import for a v0.9.0 server only', () => {
-        const rewritten = transformDisabledRules(['unclear-python'], v(0, 9, 0));
+    it('rewrites not-statically-known to unclear-import for a v0.9.0 server only', () => {
+        const rewritten = transformDisabledRules(['not-statically-known'], v(0, 9, 0));
         expect(rewritten.rules).toEqual(['unclear-import']);
-        expect(transformDisabledRules(['unclear-python'], v(0, 10, 0)).rules).toEqual(['unclear-python']);
+        expect(transformDisabledRules(['not-statically-known'], v(0, 10, 0)).rules).toEqual(['not-statically-known']);
     });
 
     it('rewrites invalid-hydra-parameter to invalid-target for a v0.2.0 server', () => {

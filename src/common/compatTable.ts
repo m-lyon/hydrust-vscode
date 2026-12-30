@@ -441,11 +441,11 @@ export const RULE_COMPAT: readonly RuleCompat[] = [
         evidence: 'v0.9.0 src/rules.rs (IncompleteRuntimeContext) — new in v0.9.0.',
     },
     {
-        code: 'unclear-python',
+        code: 'not-statically-known',
         since: ver(0, 10, 0),
         previousCode: 'unclear-import',
         previousCodeSince: ver(0, 9, 0),
-        evidence: 'Renamed in v0.10.0: v0.9.0 src/rules.rs (UnclearImport) accepts "unclear-import", v0.10.0 src/rules.rs (UnclearPython) accepts "unclear-python" and no longer accepts the old spelling. The v0.10.0 rule also covers a target with several definitions.',
+        evidence: 'Renamed in v0.10.0: v0.9.0 src/rules.rs (UnclearImport) accepts "unclear-import", v0.10.0 src/rules.rs (NotStaticallyKnown) accepts "not-statically-known" and no longer accepts the old spelling. The v0.10.0 rule also covers a target with several definitions.',
     },
     {
         code: 'unresolved-interpolation',
@@ -833,7 +833,7 @@ export interface RuleTransformResult {
  * Rewrite rule codes that were renamed, so an older server still matches them.
  *
  * This covers 'invalid-hydra-parameter', which v0.2.0 spelled 'invalid-target',
- * and 'unclear-python', which v0.9.0 spelled 'unclear-import'. Nothing is
+ * and 'not-statically-known', which v0.9.0 spelled 'unclear-import'. Nothing is
  * rewritten when the version is unknown: guessing wrong would send a stale code
  * to a modern server, which is worse than leaving the list alone.
  */
