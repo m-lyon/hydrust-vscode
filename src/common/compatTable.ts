@@ -446,6 +446,11 @@ export const RULE_COMPAT: readonly RuleCompat[] = [
         evidence: 'v0.9.0 src/rules.rs (UnclearImport) — new in v0.9.0.',
     },
     {
+        code: 'unclear-definition',
+        since: ver(0, 10, 0),
+        evidence: 'v0.10.0 src/rules.rs (UnclearDefinition) — new in v0.10.0.',
+    },
+    {
         code: 'unresolved-interpolation',
         since: ver(0, 9, 0),
         evidence: 'v0.9.0 src/rules.rs (UnresolvedInterpolation) — new in v0.9.0.',

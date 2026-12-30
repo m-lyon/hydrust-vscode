@@ -335,6 +335,17 @@ describe('buildCompatReport in fallback mode', () => {
         }
     });
 
+    it('reports unclear-definition on a server older than v0.10.0', () => {
+        const report = buildCompatReport({
+            version: v(0, 9, 0),
+            configuredSettings: ['disabledRules'],
+            configuredRules: ['unclear-import', 'unclear-definition'],
+        });
+
+        expect(report.unsupportedRules.map((entry) => entry.name)).toEqual(['unclear-definition']);
+        expect(report.unsupportedRules[0].reason).toContain('added in hydrust v0.10.0');
+    });
+
     it('stays quiet about a renamed rule that was rewritten instead', () => {
         const report = buildCompatReport({
             version: v(0, 2, 0),
