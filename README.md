@@ -14,7 +14,7 @@ Hover over a `_target_` value to see the resolved Python class or function signa
 
 Hover over an interpolation, such as `${db.port}`, to see its value.
 
-Hover over an argument of a `_target_` to see its type, its default value and its text from a Google-style docstring. This requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.10.0 or later.
+Hover over an argument of a `_target_` to see its type, its default value and its text from a Google-style docstring.
 
 ### Go to Definition
 
@@ -81,11 +81,16 @@ Argument types depend on how your code calls `instantiate`. With `_convert_="all
 
 ### Completion
 
-Suggests `_target_` paths, argument names and values, and the groups and options of a defaults list. This requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.10.0 or later. The keys of an interpolation are also suggested, from v0.9.0.
+Suggests `_target_` paths, argument names and values, and entries for the defaults list.
 
 ### Rename
 
-Rename Symbol (`F2`) works on the keys, groups and options of a config. This requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.10.0 or later. It changes the name in every config that uses it, and renames the directory of a group or the file of an option.
+Rename Symbol (`F2`) renames all variables that reference the same object:
+
+- Hydra `yaml` keys, including interpolations and the overrides that refer to them.
+  - **_N.B._**: A key after a nested interpolation, such as `port` in `${servers.${env}.port}`, is not included in the rename.
+- Defaults list entries, including the directory and filenames that they refer to.
+- The classes, functions and arguments of a `_target_`, and the names of a `ConfigStore` config, including the Python code that defines them.
 
 ### Signature Help
 
