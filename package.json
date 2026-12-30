@@ -100,8 +100,7 @@
               "conflicting-fragment",
               "missing-default",
               "incomplete-runtime-context",
-              "unclear-import",
-              "unclear-definition",
+              "unclear-python",
               "unresolved-interpolation",
               "unsupported-resolver"
             ]
@@ -323,7 +322,7 @@
               ],
               "markdownDescription": "Hydrust does not know a part of the composed config, so it does not check that part. Default: `hint`.\n\n_(requires hydrust v0.9.0 or later)_"
             },
-            "unclear-import": {
+            "unclear-python": {
               "type": "string",
               "enum": [
                 "error",
@@ -332,18 +331,7 @@
                 "hint",
                 "off"
               ],
-              "markdownDescription": "Hydrust does not know if the launching code imports the `ConfigStore` call that stores a config, or which call runs last. Default: `information`.\n\n_(requires hydrust v0.9.0 or later)_"
-            },
-            "unclear-definition": {
-              "type": "string",
-              "enum": [
-                "error",
-                "warning",
-                "information",
-                "hint",
-                "off"
-              ],
-              "markdownDescription": "Python can define a `_target_` in several ways, such as in each branch of an `if`, so hydrust does not check its arguments. Default: `information`.\n\n_(requires hydrust v0.10.0 or later)_"
+              "markdownDescription": "Hydrust reads your Python code but does not run it, so it cannot tell which of several definitions a `_target_` uses, or if the launching code imports the `ConfigStore` call that stores a config. Default: `information`.\n\n_(requires hydrust v0.10.0 or later)_"
             },
             "unresolved-interpolation": {
               "type": "string",

@@ -314,7 +314,6 @@ describe('buildCompatReport in fallback mode', () => {
                 'no-runtime-context',
                 'conflicting-fragment',
                 'missing-default',
-                'unclear-import',
                 'unresolved-interpolation',
                 'unsupported-resolver',
             ],
@@ -326,24 +325,12 @@ describe('buildCompatReport in fallback mode', () => {
             'no-runtime-context',
             'conflicting-fragment',
             'missing-default',
-            'unclear-import',
             'unresolved-interpolation',
             'unsupported-resolver',
         ]);
         for (const entry of report.unsupportedRules) {
             expect(entry.reason).toContain('added in hydrust v0.9.0');
         }
-    });
-
-    it('reports unclear-definition on a server older than v0.10.0', () => {
-        const report = buildCompatReport({
-            version: v(0, 9, 0),
-            configuredSettings: ['disabledRules'],
-            configuredRules: ['unclear-import', 'unclear-definition'],
-        });
-
-        expect(report.unsupportedRules.map((entry) => entry.name)).toEqual(['unclear-definition']);
-        expect(report.unsupportedRules[0].reason).toContain('added in hydrust v0.10.0');
     });
 
     it('stays quiet about a renamed rule that was rewritten instead', () => {
@@ -576,6 +563,12 @@ describe('buildCompatReport in authoritative mode', () => {
 });
 
 describe('transformDisabledRules', () => {
+    it('rewrites unclear-python to unclear-import for a v0.9.0 server only', () => {
+        const rewritten = transformDisabledRules(['unclear-python'], v(0, 9, 0));
+        expect(rewritten.rules).toEqual(['unclear-import']);
+        expect(transformDisabledRules(['unclear-python'], v(0, 10, 0)).rules).toEqual(['unclear-python']);
+    });
+
     it('rewrites invalid-hydra-parameter to invalid-target for a v0.2.0 server', () => {
         const result = transformDisabledRules(['missing-argument', 'invalid-hydra-parameter'], v(0, 2, 0));
 
