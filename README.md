@@ -81,7 +81,13 @@ Argument types depend on how your code calls `instantiate`. With `_convert_="all
 
 ### Completion
 
-Suggests `_target_` paths, argument names and values, and entries for the defaults list.
+Suggests:
+
+- `_target_` paths, and argument names and values.
+- Entries for the defaults list.
+- The keys of the composed config, with the value that each one replaces.
+- The keys and resolvers of an interpolation.
+- `# hydrust:` directives, including the options and the Python code of a `run` directive, and the `# @package` header.
 
 ### Rename
 

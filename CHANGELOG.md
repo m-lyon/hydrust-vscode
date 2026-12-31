@@ -5,6 +5,7 @@
 - `hydrust.serverVersion: latest` now also downloads hydrust server `v0.10.0`, and stops before `v0.11.0`.
 - Hover works on the arguments of a `_target_`, for hydrust server `v0.10.0`.
 - Completion suggests `_target_` paths, argument names and values, and defaults-list groups and options, for hydrust server `v0.10.0`.
+- Completion suggests the keys of the composed config, the `# hydrust:` directives, the `# @package` header and the resolvers of an interpolation, for hydrust server `v0.10.0`.
 - A dataclass `_target_` takes its fields as arguments, for hydrust server `v0.10.0`. An unknown or missing argument of a dataclass is now an error.
 - Rename Symbol works on the keys, groups and options of a config, in every config that uses them, for hydrust server `v0.10.0`. `hydrust.enableRename` turns it off.
 - Find All References works on the keys, groups, options, targets and arguments of a config, and lists the configs that use a Python class, function, argument or field, for hydrust server `v0.10.0`. The name under the cursor is highlighted in the open config. `hydrust.enableReferences` turns both off.

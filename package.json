@@ -420,7 +420,7 @@
         },
         "hydrust.enableCompletion": {
           "default": true,
-          "markdownDescription": "Enable auto-completion for `_target_` paths, arguments, defaults-list entries and interpolations.\n\n_(requires hydrust v0.2.0 or later; interpolations require v0.9.0, and the others v0.10.0)_",
+          "markdownDescription": "Enable auto-completion for `_target_` paths, arguments, config keys, defaults-list entries, interpolations and `# hydrust:` directives.\n\n_(requires hydrust v0.2.0 or later; interpolations require v0.9.0, and the others v0.10.0)_",
           "scope": "resource",
           "type": "boolean"
         },
