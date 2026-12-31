@@ -7,6 +7,7 @@
 - Completion suggests `_target_` paths, argument names and values, and defaults-list groups and options, for hydrust server `v0.10.0`.
 - A dataclass `_target_` takes its fields as arguments, for hydrust server `v0.10.0`. An unknown or missing argument of a dataclass is now an error.
 - Rename Symbol works on the keys, groups and options of a config, in every config that uses them, for hydrust server `v0.10.0`. `hydrust.enableRename` turns it off.
+- Find All References works on the keys, groups, options, targets and arguments of a config, and lists the configs that use a Python class, function, argument or field, for hydrust server `v0.10.0`. The name under the cursor is highlighted in the open config. `hydrust.enableReferences` turns both off.
 - Replaced the rule `unclear-import` with `not-statically-known` in `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.10.0`.
 
 ## [0.2.3]

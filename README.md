@@ -92,6 +92,18 @@ Rename Symbol (`F2`) renames all variables that reference the same object:
 - Defaults list entries, including the directory and filenames that they refer to.
 - The classes, functions and arguments of a `_target_`, and the names of a `ConfigStore` config, including the Python code that defines them.
 
+### Find references
+
+Find All References (`Shift+F12`) lists every place that uses a name:
+
+- From a config: a key, a group, an option, or a `_target_` and its arguments, in the configs and the Python code.
+- From Python code: a class, function, method, argument or dataclass field. Hydrust lists the configs, and your Python extension lists the Python code.
+  - **_N.B._**: A use that Hydrust cannot confirm is not listed, such as `cfg.db.port` where `cfg` has no type.
+
+In a config, Hydrust also highlights the other places that use the name under the cursor.
+
+> _Requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.10.0 or later._
+
 ### Signature Help
 
 Displays parameter information as you type, showing parameter names, types, and default values. Supports both keyword parameters for `_target_` and positional arguments within `_args_` sequences.

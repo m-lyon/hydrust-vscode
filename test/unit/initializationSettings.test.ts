@@ -19,6 +19,7 @@ function settings(overrides: Partial<ExtensionSettings> = {}): ExtensionSettings
         enableSemanticTokens: true,
         enableDiagnostics: true,
         enableRename: true,
+        enableReferences: true,
         enableConfigStore: true,
         numThreads: 0,
         defaultConvert: 'none',
@@ -39,6 +40,7 @@ describe('buildInitializationSettings', () => {
                 enableSemanticTokens: false,
                 enableDiagnostics: false,
                 enableRename: false,
+                enableReferences: false,
                 enableConfigStore: false,
             })
         );
@@ -52,6 +54,7 @@ describe('buildInitializationSettings', () => {
             enableSemanticTokens: false,
             enableDiagnostics: false,
             enableRename: false,
+            enableReferences: false,
             enableConfigStore: false,
         });
     });
@@ -110,6 +113,7 @@ describe('buildInitializationSettings', () => {
             'enableDiagnostics',
             'enableGotoDefinition',
             'enableHover',
+            'enableReferences',
             'enableRename',
             'enableSemanticTokens',
             'enableSignatureHelp',
