@@ -2,7 +2,7 @@
 
 A VS Code extension providing intelligent language features for [Hydra](https://hydra.cc/) configuration files. Powered by a fast Rust-based language server [Hydrust](https://github.com/m-lyon/hydra-lsp).
 
-If you use Hydra's `_target_` pattern to instantiate Python objects from `yaml` config files, Hydrust gives you hover documentation, go-to-definition, diagnostics, signature help, and semantic highlighting. Supports the full set of Hydra special keys: `_target_`, `_args_`, `_partial_`, `_convert_`, and `_recursive_`.
+If you use Hydra's `_target_` pattern to instantiate Python objects from `yaml` config files, Hydrust gives you hover documentation, go-to-definition, completion, diagnostics, signature help, and semantic highlighting. Supports the full set of Hydra special keys: `_target_`, `_args_`, `_partial_`, `_convert_`, and `_recursive_`.
 
 ## Features
 
@@ -13,6 +13,8 @@ Hydrust provides several intelligent features, each of which can be individually
 Hover over a `_target_` value to see the resolved Python class or function signature, including parameter types, defaults, and docstrings.
 
 Hover over an interpolation, such as `${db.port}`, to see its value.
+
+Hover over an argument of a `_target_` to see its type, its default value and its text from a Google-style docstring.
 
 ### Go to Definition
 
@@ -76,6 +78,19 @@ Argument types depend on how your code calls `instantiate`. With `_convert_="all
   ```
 
 - For all files, set `hydrust.defaultConvert` and `hydrust.defaultRecursive`.
+
+### Completion
+
+Suggests `_target_` paths, argument names and values, and entries for the defaults list.
+
+### Rename
+
+Rename Symbol (`F2`) renames all variables that reference the same object:
+
+- Hydra `yaml` keys, including interpolations and the overrides that refer to them.
+  - **_N.B._**: A key after a nested interpolation, such as `port` in `${servers.${env}.port}`, is not included in the rename.
+- Defaults list entries, including the directory and filenames that they refer to.
+- The classes, functions and arguments of a `_target_`, and the names of a `ConfigStore` config, including the Python code that defines them.
 
 ### Signature Help
 

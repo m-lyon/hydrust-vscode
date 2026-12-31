@@ -16,6 +16,7 @@ export interface ExtensionSettings {
     enableGotoDefinition: boolean;
     enableSemanticTokens: boolean;
     enableDiagnostics: boolean;
+    enableRename: boolean;
     enableConfigStore: boolean;
     numThreads: number;
     defaultConvert: 'none' | 'partial' | 'all' | 'object';
@@ -52,6 +53,7 @@ export function getExtensionSettings(serverId: string, projectRoot?: string): Ex
         enableGotoDefinition: config.get<boolean>('enableGotoDefinition', true),
         enableSemanticTokens: config.get<boolean>('enableSemanticTokens', true),
         enableDiagnostics: config.get<boolean>('enableDiagnostics', true),
+        enableRename: config.get<boolean>('enableRename', true),
         enableConfigStore: config.get<boolean>('enableConfigStore', true),
         numThreads: config.get<number>('numThreads', 0),
         defaultConvert: config.get<'none' | 'partial' | 'all' | 'object'>('defaultConvert', 'none'),
@@ -67,7 +69,7 @@ export function checkIfConfigurationChanged(e: vscode.ConfigurationChangeEvent, 
         'serverPath', 'pythonInterpreterPath', 'importStrategy', 'serverVersion', 'disabledRules', 'rules',
         'enableHover', 'enableCompletion', 'enableSignatureHelp',
         'enableGotoDefinition', 'enableSemanticTokens', 'enableDiagnostics',
-        'enableConfigStore', 'numThreads', 'defaultConvert', 'defaultRecursive', 'developerMode',
+        'enableRename', 'enableConfigStore', 'numThreads', 'defaultConvert', 'defaultRecursive', 'developerMode',
     ];
     return sections.some((section) => e.affectsConfiguration(`${serverId}.${section}`));
 }

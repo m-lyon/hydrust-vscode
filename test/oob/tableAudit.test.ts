@@ -289,9 +289,16 @@ describe('RULE_COMPAT', () => {
         const accepted = codesAcceptedAtTag(newest);
         expect(accepted, `no from_code found at ${newest}`).toBeDefined();
 
-        const expected = RULE_COMPAT.filter((rule) => tagAtLeast(newest, formatServerVersion(rule.since)))
-            .map((rule) => rule.code)
-            .sort();
+        // A rule whose rename is not released yet still has its old code there.
+        const expected = RULE_COMPAT.flatMap((rule) => {
+            if (tagAtLeast(newest, formatServerVersion(rule.since))) {
+                return [rule.code];
+            }
+            const { previousCode, previousCodeSince } = rule;
+            const hasOldCode =
+                previousCode && previousCodeSince && tagAtLeast(newest, formatServerVersion(previousCodeSince));
+            return hasOldCode ? [previousCode] : [];
+        }).sort();
 
         // Both directions: nothing claimed that is missing, and nothing the
         // server accepts that the table never mentions.

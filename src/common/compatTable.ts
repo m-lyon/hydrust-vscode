@@ -170,7 +170,7 @@ export const MINIMUM_SERVER_VERSION: ServerVersion = ver(0, 1, 0);
  * for each minor release of the server, once the client works with it.
  * scripts/pin-server-version.mjs reads this line.
  */
-export const UNSUPPORTED_SERVER_VERSION: ServerVersion = ver(0, 10, 0);
+export const UNSUPPORTED_SERVER_VERSION: ServerVersion = ver(0, 11, 0);
 
 /** True for UNSUPPORTED_SERVER_VERSION, its prereleases, and anything newer. */
 export function isTooNew(version: ServerVersion | undefined): boolean {
@@ -279,6 +279,12 @@ export const SETTING_COMPAT: readonly SettingCompat[] = [
         configKey: 'enableDiagnostics',
         since: ver(0, 2, 0),
         evidence: 'v0.2.0 src/backend.rs:92 — FeatureToggles::from_json.',
+    },
+    {
+        key: 'enableRename',
+        configKey: 'enableRename',
+        since: ver(0, 10, 0),
+        evidence: 'v0.10.0 src/backend/capabilities.rs (feature_toggles!) — new in v0.10.0.',
     },
     {
         key: 'enableConfigStore',
@@ -435,9 +441,11 @@ export const RULE_COMPAT: readonly RuleCompat[] = [
         evidence: 'v0.9.0 src/rules.rs (IncompleteRuntimeContext) — new in v0.9.0.',
     },
     {
-        code: 'unclear-import',
-        since: ver(0, 9, 0),
-        evidence: 'v0.9.0 src/rules.rs (UnclearImport) — new in v0.9.0.',
+        code: 'not-statically-known',
+        since: ver(0, 10, 0),
+        previousCode: 'unclear-import',
+        previousCodeSince: ver(0, 9, 0),
+        evidence: 'Renamed in v0.10.0: v0.9.0 src/rules.rs (UnclearImport) accepts "unclear-import", v0.10.0 src/rules.rs (NotStaticallyKnown) accepts "not-statically-known" and no longer accepts the old spelling. The v0.10.0 rule also covers a target with several definitions.',
     },
     {
         code: 'unresolved-interpolation',
@@ -824,10 +832,10 @@ export interface RuleTransformResult {
 /**
  * Rewrite rule codes that were renamed, so an older server still matches them.
  *
- * Today this only covers 'invalid-hydra-parameter', which v0.2.0 spelled
- * 'invalid-target'. Nothing is rewritten when the version is unknown: guessing
- * wrong would send a stale code to a modern server, which is worse than leaving
- * the list alone.
+ * This covers 'invalid-hydra-parameter', which v0.2.0 spelled 'invalid-target',
+ * and 'not-statically-known', which v0.9.0 spelled 'unclear-import'. Nothing is
+ * rewritten when the version is unknown: guessing wrong would send a stale code
+ * to a modern server, which is worse than leaving the list alone.
  */
 export function transformDisabledRules(
     rules: readonly string[],

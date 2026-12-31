@@ -185,7 +185,7 @@ describe('buildCompatReport in fallback mode', () => {
 
     it('says nothing about a version new enough for everything', () => {
         const report = buildCompatReport({
-            version: v(0, 9, 0),
+            version: v(0, 10, 0),
             configuredSettings: SETTING_COMPAT.map((entry) => entry.configKey),
             configuredRules: RULE_COMPAT.map((entry) => entry.code),
         });
@@ -314,7 +314,6 @@ describe('buildCompatReport in fallback mode', () => {
                 'no-runtime-context',
                 'conflicting-fragment',
                 'missing-default',
-                'unclear-import',
                 'unresolved-interpolation',
                 'unsupported-resolver',
             ],
@@ -326,7 +325,6 @@ describe('buildCompatReport in fallback mode', () => {
             'no-runtime-context',
             'conflicting-fragment',
             'missing-default',
-            'unclear-import',
             'unresolved-interpolation',
             'unsupported-resolver',
         ]);
@@ -565,6 +563,12 @@ describe('buildCompatReport in authoritative mode', () => {
 });
 
 describe('transformDisabledRules', () => {
+    it('rewrites not-statically-known to unclear-import for a v0.9.0 server only', () => {
+        const rewritten = transformDisabledRules(['not-statically-known'], v(0, 9, 0));
+        expect(rewritten.rules).toEqual(['unclear-import']);
+        expect(transformDisabledRules(['not-statically-known'], v(0, 10, 0)).rules).toEqual(['not-statically-known']);
+    });
+
     it('rewrites invalid-hydra-parameter to invalid-target for a v0.2.0 server', () => {
         const result = transformDisabledRules(['missing-argument', 'invalid-hydra-parameter'], v(0, 2, 0));
 
