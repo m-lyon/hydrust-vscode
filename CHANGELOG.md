@@ -12,6 +12,7 @@
 - A rename or a move of a config, a Python module or a folder in the Explorer also changes the configs that use it, for hydrust server `v0.10.0`. `hydrust.enableRename` turns it off.
 - Find All References works on the keys, groups, options, targets and arguments of a config, and lists the configs that use a Python class, function, argument or field, for hydrust server `v0.10.0`. The name under the cursor is highlighted in the open config. `hydrust.enableReferences` turns both off.
 - Added the command `Hydrust: Show composed config`, for hydrust server `v0.10.0`. It opens the whole config of a launch, with the source of each value.
+- Added quick fixes for an unknown option, an unknown key of an interpolation, and a config with no runtime context, for hydrust server `v0.10.0`. `hydrust.enableCodeActions` turns them off.
 - Replaced the rule `unclear-import` with `not-statically-known` in `hydrust.rules` and `hydrust.disabledRules`, for hydrust server `v0.10.0`.
 
 ## [0.2.3]

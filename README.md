@@ -116,6 +116,12 @@ In a config, Hydrust also highlights the other places that use the name under th
 
 > _Requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.10.0 or later._
 
+### Quick Fixes
+
+`Quick Fix...` (`Ctrl+.`) changes an unknown option or an unknown key of an interpolation to the closest name. For a config with no runtime context, it adds a `run` directive if the workspace has one `@hydra.main` function.
+
+> _Requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.10.0 or later._
+
 ### Signature Help
 
 Displays parameter information as you type, showing parameter names, types, and default values. Supports both keyword parameters for `_target_` and positional arguments within `_args_` sequences.
