@@ -85,7 +85,7 @@ Suggests:
 
 - `_target_` paths, and argument names and values.
 - Entries for the defaults list.
-- The keys of the composed config, with the value that each one replaces.
+- The keys of the composed config.
 - The keys and resolvers of an interpolation.
 - `# hydrust:` directives, including the options and the Python code of a `run` directive, and the `# @package` header.
 
