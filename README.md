@@ -16,7 +16,7 @@ Hover over an interpolation, such as `${db.port}`, to see its value.
 
 Hover over an argument of a `_target_` to see its type, its default value and its text from a Google-style docstring.
 
-Hover over a key to see the value that it replaces.
+Hover over a key to see the value that is overwritten.
 
 ### Go to Definition
 
@@ -28,7 +28,7 @@ On a defaults-list entry, it opens the config file. If the entry selects a confi
 
 On an interpolation, it opens its definition.
 
-On an argument of a `_target_`, it opens the Python parameter. On another key, it opens the value that the key replaces.
+On an argument of a `_target_`, it opens the Python parameter. On a regular hydra key, it opens the definition of the replaced value.
 
 > _Defaults-list entries and interpolations require [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.9.0 or later._
 
