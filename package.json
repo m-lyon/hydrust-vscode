@@ -450,7 +450,7 @@
         },
         "hydrust.enableRename": {
           "default": true,
-          "markdownDescription": "Enable the rename of keys, groups and options in every config that uses them.\n\n_(requires hydrust v0.10.0 or later)_",
+          "markdownDescription": "Enable the rename of keys, groups and options in every config that uses them, and the change of the configs when a file is renamed or moved.\n\n_(requires hydrust v0.10.0 or later)_",
           "scope": "resource",
           "type": "boolean"
         },
