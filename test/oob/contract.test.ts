@@ -346,7 +346,7 @@ describe('feature negotiation', () => {
         });
         const block = blockFrom(initializeResult);
 
-        expect(block.features).toEqual([FEATURE_WATCHED_FILES]);
+        expect(block.features).toEqual([FEATURE_WATCHED_FILES, FEATURE_COMPOSED_CONFIG]);
     });
 
     it('does not offer refresh to a client that only does pull diagnostics', async () => {
@@ -358,6 +358,6 @@ describe('feature negotiation', () => {
         });
         const block = blockFrom(initializeResult);
 
-        expect(block.features).toEqual([FEATURE_PULL_DIAGNOSTICS]);
+        expect(block.features).toEqual([FEATURE_PULL_DIAGNOSTICS, FEATURE_COMPOSED_CONFIG]);
     });
 });
