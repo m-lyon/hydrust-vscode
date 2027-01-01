@@ -4,6 +4,7 @@
 
 - `hydrust.serverVersion: latest` now also downloads hydrust server `v0.10.0`, and stops before `v0.11.0`.
 - Hover works on the arguments of a `_target_`, for hydrust server `v0.10.0`.
+- Hover on a key shows the value that it replaces, and go to definition opens that value, or the Python parameter of an argument, for hydrust server `v0.10.0`.
 - Completion suggests `_target_` paths, argument names and values, and defaults-list groups and options, for hydrust server `v0.10.0`.
 - Completion suggests the keys of the composed config, the `# hydrust:` directives, the `# @package` header and the resolvers of an interpolation, for hydrust server `v0.10.0`.
 - A dataclass `_target_` takes its fields as arguments, for hydrust server `v0.10.0`. An unknown or missing argument of a dataclass is now an error.
