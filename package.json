@@ -414,7 +414,7 @@
         },
         "hydrust.enableHover": {
           "default": true,
-          "markdownDescription": "Enable hover information for hydra targets, their arguments and interpolations.\n\n_(requires hydrust v0.2.0 or later)_",
+          "markdownDescription": "Enable hover information for hydra targets, their arguments, config keys, defaults-list entries and interpolations.\n\n_(requires hydrust v0.2.0 or later)_",
           "scope": "resource",
           "type": "boolean"
         },
@@ -432,7 +432,7 @@
         },
         "hydrust.enableGotoDefinition": {
           "default": true,
-          "markdownDescription": "Enable go-to-definition for hydra targets, defaults-list entries and interpolations.\n\n_(requires hydrust v0.2.0 or later)_",
+          "markdownDescription": "Enable go-to-definition for hydra targets, their arguments, config keys, defaults-list entries, interpolations and `run` directives.\n\n_(requires hydrust v0.2.0 or later)_",
           "scope": "resource",
           "type": "boolean"
         },

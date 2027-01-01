@@ -16,6 +16,8 @@ Hover over an interpolation, such as `${db.port}`, to see its value.
 
 Hover over an argument of a `_target_` to see its type, its default value and its text from a Google-style docstring.
 
+Hover over a key to see the value that it replaces.
+
 ### Go to Definition
 
 Jump directly from a `_target_` string in a Hydra `yaml` file to the corresponding Python source definition.
@@ -25,6 +27,8 @@ Go to definition works on each segment of a `_target_`. In `pkg.models.Model.fro
 On a defaults-list entry, it opens the config file. If the entry selects a config from `ConfigStore`, it opens the dataclass, or the `store` call, which needs a [runtime context](#runtime-contexts).
 
 On an interpolation, it opens its definition.
+
+On an argument of a `_target_`, it opens the Python parameter. On another key, it opens the value that the key replaces.
 
 > _Defaults-list entries and interpolations require [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.9.0 or later._
 
