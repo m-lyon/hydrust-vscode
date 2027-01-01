@@ -102,6 +102,8 @@ Rename Symbol (`F2`) renames all variables that reference the same object:
 - Defaults list entries, including the directory and filenames that they refer to.
 - The classes, functions and arguments of a `_target_`, and the names of a `ConfigStore` config, including the Python code that defines them.
 
+If you rename or move a config, a Python module or a folder in the Explorer, the defaults lists, overrides and `_target_` paths that use it follow.
+
 ### Find references
 
 Find All References (`Shift+F12`) lists every place that uses a name:
