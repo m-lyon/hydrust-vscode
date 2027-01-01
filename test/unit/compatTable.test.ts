@@ -8,6 +8,7 @@ import {
     CAPABILITY_NEGOTIATION_VERSION,
     CLIENT_PROTOCOL_VERSION,
     FEATURE_COMPAT,
+    FEATURE_COMPOSED_CONFIG,
     FEATURE_DIAGNOSTIC_REFRESH,
     FEATURE_PULL_DIAGNOSTICS,
     FEATURE_SEMANTIC_TOKENS_REFRESH,
@@ -165,6 +166,7 @@ describe('the table itself', () => {
             FEATURE_WATCHED_FILES,
             FEATURE_DIAGNOSTIC_REFRESH,
             FEATURE_SEMANTIC_TOKENS_REFRESH,
+            FEATURE_COMPOSED_CONFIG,
         ]);
     });
 });
@@ -393,6 +395,7 @@ describe('buildCompatReport in fallback mode', () => {
             [FEATURE_WATCHED_FILES]: false,
             [FEATURE_DIAGNOSTIC_REFRESH]: false,
             [FEATURE_SEMANTIC_TOKENS_REFRESH]: false,
+            [FEATURE_COMPOSED_CONFIG]: false,
         });
 
         const modern = buildCompatReport({ version: v(0, 4, 0), configuredSettings: [], configuredRules: [] });
@@ -490,6 +493,7 @@ describe('buildCompatReport in authoritative mode', () => {
             [FEATURE_WATCHED_FILES]: true,
             [FEATURE_DIAGNOSTIC_REFRESH]: false,
             [FEATURE_SEMANTIC_TOKENS_REFRESH]: false,
+            [FEATURE_COMPOSED_CONFIG]: false,
         });
     });
 

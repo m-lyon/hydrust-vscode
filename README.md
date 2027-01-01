@@ -223,6 +223,18 @@ Hydrust provides partial support for configs that use the `ConfigStore` API. It 
 
 If your project does not use the `ConfigStore` API, you can turn off `hydrust.enableConfigStore` for more efficient diagnostics.
 
+### Show Composed Config
+
+The command `Hydrust: Show composed config` opens the whole config of a launch that loads the open file. A comment gives the file or the override that supplies each value:
+
+```yaml
+db:
+  host: localhost  # conf/db/mysql.yaml
+  port: 3307       # override db.port=3307
+```
+
+> _Requires [Hydrust](https://github.com/m-lyon/hydra-lsp) v0.10.0 or later, and a [runtime context](#runtime-contexts)._
+
 ## Python Environment Detection
 
 Hydrust automatically detects your Python environment using the following priority:

@@ -93,6 +93,12 @@ export interface VscodeStubState {
     configInspect: Map<string, InspectResult>;
     /** Every `getConfiguration` call, as `section` plus the resource path. */
     configurationRequests: { section: string | undefined; resource: string | undefined }[];
+    /** Every `window.showQuickPick` call, oldest first. */
+    quickPicks: string[][];
+    /** What the user picks in the next `window.showQuickPick`. */
+    picked: string | undefined;
+    /** The text of every document shown by `window.showTextDocument`, oldest first. */
+    shownDocuments: { uri: Uri; text: string | undefined }[];
 }
 
 /** Live stub state. Replaced wholesale by `resetVscodeStub`. */
@@ -108,6 +114,9 @@ function freshState(): VscodeStubState {
         logs: [],
         configInspect: new Map<string, InspectResult>(),
         configurationRequests: [],
+        quickPicks: [],
+        picked: undefined,
+        shownDocuments: [],
     };
 }
 
@@ -161,7 +170,11 @@ const outputChannel = {
 export const StatusBarAlignment = { Left: 1, Right: 2 };
 
 export class Uri {
-    private constructor(readonly scheme: string, readonly fsPath: string) {}
+    private constructor(readonly scheme: string, readonly fsPath: string, readonly query = '') {}
+
+    static from(parts: { scheme: string; path: string; query: string }): Uri {
+        return new Uri(parts.scheme, parts.path, parts.query);
+    }
 
     static file(fsPath: string): Uri {
         return new Uri('file', fsPath);
@@ -172,11 +185,32 @@ export class Uri {
     }
 
     toString(): string {
-        return `${this.scheme}://${this.fsPath}`;
+        return `${this.scheme}://${this.fsPath}${this.query && `?${this.query}`}`;
     }
 }
 
+/** The registered content providers, by scheme. */
+const contentProviders = new Map<string, { provideTextDocumentContent(uri: Uri): string | undefined }>();
+
+export class EventEmitter {
+    event = () => new StubDisposable();
+    fire(): void {}
+    dispose(): void {}
+}
+
 export const window = {
+    activeTextEditor: undefined as { document: { uri: Uri } } | undefined,
+
+    showQuickPick: (items: string[]) => {
+        stub.quickPicks.push(items);
+        return Promise.resolve(stub.picked);
+    },
+
+    showTextDocument: (document: { uri: Uri; text: string | undefined }) => {
+        stub.shownDocuments.push(document);
+        return Promise.resolve(undefined);
+    },
+
     createOutputChannel: () => outputChannel,
 
     createStatusBarItem: (alignment: number, priority?: number) => {
@@ -239,6 +273,19 @@ export const workspace = {
             update: () => Promise.resolve(undefined),
         };
     },
+
+    registerTextDocumentContentProvider: (
+        scheme: string,
+        provider: { provideTextDocumentContent(uri: Uri): string | undefined }
+    ) => {
+        contentProviders.set(scheme, provider);
+        return new StubDisposable();
+    },
+
+    openTextDocument: (uri: Uri) =>
+        Promise.resolve({ uri, text: contentProviders.get(uri.scheme)?.provideTextDocumentContent(uri) }),
+
+    onDidCloseTextDocument: () => new StubDisposable(),
 
     workspaceFolders: undefined as unknown[] | undefined,
 

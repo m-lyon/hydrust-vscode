@@ -24,6 +24,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
     CLIENT_PROTOCOL_VERSION,
     FEATURE_COMPAT,
+    FEATURE_COMPOSED_CONFIG,
     FEATURE_DIAGNOSTIC_REFRESH,
     FEATURE_PULL_DIAGNOSTICS,
     FEATURE_SEMANTIC_TOKENS_REFRESH,
@@ -274,6 +275,7 @@ describe('feature negotiation', () => {
         expect(block.features).toBeDefined();
         expect([...block.features!].sort()).toEqual(
             [
+                FEATURE_COMPOSED_CONFIG,
                 FEATURE_DIAGNOSTIC_REFRESH,
                 FEATURE_PULL_DIAGNOSTICS,
                 FEATURE_SEMANTIC_TOKENS_REFRESH,
@@ -293,17 +295,18 @@ describe('feature negotiation', () => {
             [FEATURE_WATCHED_FILES]: true,
             [FEATURE_DIAGNOSTIC_REFRESH]: true,
             [FEATURE_SEMANTIC_TOKENS_REFRESH]: true,
+            [FEATURE_COMPOSED_CONFIG]: true,
         });
     });
 
-    it('turns everything off for a client that advertised nothing', () => {
+    it('only leaves what needs nothing from the client on for a client that advertised nothing', () => {
         const block = blockFrom(bareResult);
 
         expect(
             block.features,
-            'A client that asked for nothing should be offered nothing. An empty list is the ' +
-            'correct answer here; anything else means the server is not really negotiating.'
-        ).toEqual([]);
+            'Only composedConfig works without a capability of the client. Anything else means the ' +
+            'server is not really negotiating.'
+        ).toEqual([FEATURE_COMPOSED_CONFIG]);
 
         const report = buildCompatReport({
             version: readServerInfoVersion(bareResult),
@@ -317,6 +320,7 @@ describe('feature negotiation', () => {
             [FEATURE_WATCHED_FILES]: false,
             [FEATURE_DIAGNOSTIC_REFRESH]: false,
             [FEATURE_SEMANTIC_TOKENS_REFRESH]: false,
+            [FEATURE_COMPOSED_CONFIG]: true,
         });
     });
 

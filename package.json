@@ -494,8 +494,21 @@
         "title": "Show server info",
         "category": "Hydrust",
         "command": "hydrust.showServerInfo"
+      },
+      {
+        "title": "Show composed config",
+        "category": "Hydrust",
+        "command": "hydrust.showComposedConfig"
       }
-    ]
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "hydrust.showComposedConfig",
+          "when": "hydrust.supports.composedConfig && editorLangId == yaml && resourceScheme == file"
+        }
+      ]
+    }
   },
   "scripts": {
     "compile": "webpack --mode development",
