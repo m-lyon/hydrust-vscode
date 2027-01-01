@@ -24,6 +24,7 @@ export function buildInitializationSettings(settings: ExtensionSettings): Record
         enableSemanticTokens: settings.enableSemanticTokens,
         enableDiagnostics: settings.enableDiagnostics,
         enableRename: settings.enableRename,
+        enableReferences: settings.enableReferences,
         enableConfigStore: settings.enableConfigStore,
         numThreads: settings.numThreads > 0 ? settings.numThreads : undefined,
         defaultConvert: settings.defaultConvert,

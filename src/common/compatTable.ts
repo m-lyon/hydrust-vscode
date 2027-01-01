@@ -287,6 +287,12 @@ export const SETTING_COMPAT: readonly SettingCompat[] = [
         evidence: 'v0.10.0 src/backend/capabilities.rs (feature_toggles!) — new in v0.10.0.',
     },
     {
+        key: 'enableReferences',
+        configKey: 'enableReferences',
+        since: ver(0, 10, 0),
+        evidence: 'v0.10.0 src/backend/capabilities.rs (feature_toggles!) — new in v0.10.0.',
+    },
+    {
         key: 'enableConfigStore',
         configKey: 'enableConfigStore',
         since: ver(0, 9, 0),
