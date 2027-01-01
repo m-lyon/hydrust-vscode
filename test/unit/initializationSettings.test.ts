@@ -20,6 +20,7 @@ function settings(overrides: Partial<ExtensionSettings> = {}): ExtensionSettings
         enableDiagnostics: true,
         enableRename: true,
         enableReferences: true,
+        enableCodeActions: true,
         enableConfigStore: true,
         numThreads: 0,
         defaultConvert: 'none',
@@ -41,6 +42,7 @@ describe('buildInitializationSettings', () => {
                 enableDiagnostics: false,
                 enableRename: false,
                 enableReferences: false,
+                enableCodeActions: false,
                 enableConfigStore: false,
             })
         );
@@ -55,6 +57,7 @@ describe('buildInitializationSettings', () => {
             enableDiagnostics: false,
             enableRename: false,
             enableReferences: false,
+            enableCodeActions: false,
             enableConfigStore: false,
         });
     });
@@ -108,6 +111,7 @@ describe('buildInitializationSettings', () => {
             'defaultConvert',
             'defaultRecursive',
             'disabledRules',
+            'enableCodeActions',
             'enableCompletion',
             'enableConfigStore',
             'enableDiagnostics',

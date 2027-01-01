@@ -460,6 +460,12 @@
           "scope": "resource",
           "type": "boolean"
         },
+        "hydrust.enableCodeActions": {
+          "default": true,
+          "markdownDescription": "Enable quick fixes for an unknown option, an unknown key of an interpolation, and a config with no runtime context.\n\n_(requires hydrust v0.10.0 or later)_",
+          "scope": "resource",
+          "type": "boolean"
+        },
         "hydrust.enableConfigStore": {
           "default": true,
           "markdownDescription": "Read the configs that Python code stores in `ConfigStore`. Turn this off for a project that does not use `ConfigStore`, so that Hydrust does not search the installed packages for it. This makes the server faster, most of all on a slow file system.\n\n_(requires hydrust v0.9.0 or later)_",

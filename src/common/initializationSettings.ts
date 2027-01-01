@@ -25,6 +25,7 @@ export function buildInitializationSettings(settings: ExtensionSettings): Record
         enableDiagnostics: settings.enableDiagnostics,
         enableRename: settings.enableRename,
         enableReferences: settings.enableReferences,
+        enableCodeActions: settings.enableCodeActions,
         enableConfigStore: settings.enableConfigStore,
         numThreads: settings.numThreads > 0 ? settings.numThreads : undefined,
         defaultConvert: settings.defaultConvert,
