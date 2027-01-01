@@ -94,11 +94,10 @@ Rename Symbol (`F2`) renames all variables that reference the same object:
 
 ### Find references
 
-Find All References (`Shift+F12`) lists every place that uses a name:
+Find All References (`Shift+F12`) lists every place that uses a variable:
 
-- From a config: a key, a group, an option, or a `_target_` and its arguments, in the configs and the Python code.
-- From Python code: a class, function, method, argument or dataclass field. Hydrust lists the configs, and your Python extension lists the Python code.
-  - **_N.B._**: A use that Hydrust cannot confirm is not listed, such as `cfg.db.port` where `cfg` has no type.
+- in a Hydra config: a key, a group, an option, or a `_target_` and its arguments
+- From Python code: a class, function, method, argument or dataclass field that is used in a config
 
 In a config, Hydrust also highlights the other places that use the name under the cursor.
 
