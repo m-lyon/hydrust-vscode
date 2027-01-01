@@ -5,6 +5,7 @@ import { startServer, stopServer } from './common/server';
 import { getExtensionSettings, checkIfConfigurationChanged } from './common/settings';
 import { getProjectRoot, registerCommand, onDidChangeConfiguration } from './common/vscodeapi';
 import { CompatReporter } from './common/compat';
+import { ComposedConfigView } from './common/composedConfig';
 import { createRunQueue } from './common/runQueue';
 
 let lsClient: LanguageClient | undefined;
@@ -136,8 +137,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         logger.warn(`Failed to register Python environment change listener: ${error}`);
     }
 
+    const composedConfigView = new ComposedConfigView();
+
     // Register event handlers
     context.subscriptions.push(
+        composedConfigView,
         onDidChangeConfiguration(async (e: vscode.ConfigurationChangeEvent) => {
             if (checkIfConfigurationChanged(e, serverId)) {
                 logger.info('Configuration changed, restarting server...');
@@ -157,6 +161,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         registerCommand(`${serverId}.showServerInfo`, () => {
             compatReporter.showDetails();
         }),
+        registerCommand(`${serverId}.showComposedConfig`, () => composedConfigView.show(lsClient)),
     );
 
     // Initialize

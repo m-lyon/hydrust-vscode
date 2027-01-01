@@ -23,6 +23,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
     FEATURE_COMPAT,
+    FEATURE_COMPOSED_CONFIG,
     FEATURE_DIAGNOSTIC_REFRESH,
     FEATURE_PULL_DIAGNOSTICS,
     FEATURE_SEMANTIC_TOKENS_REFRESH,
@@ -318,6 +319,7 @@ const FEATURE_MARKERS: Record<string, string[]> = {
     [FEATURE_WATCHED_FILES]: ['did_change_watched_files'],
     [FEATURE_DIAGNOSTIC_REFRESH]: ['workspace_diagnostic_refresh'],
     [FEATURE_SEMANTIC_TOKENS_REFRESH]: ['semantic_tokens_refresh'],
+    [FEATURE_COMPOSED_CONFIG]: ['hydrust/composedConfig'],
 };
 
 describe('FEATURE_COMPAT', () => {

@@ -470,6 +470,7 @@ export const FEATURE_PULL_DIAGNOSTICS = 'pullDiagnostics';
 export const FEATURE_WATCHED_FILES = 'watchedFiles';
 export const FEATURE_DIAGNOSTIC_REFRESH = 'diagnosticRefresh';
 export const FEATURE_SEMANTIC_TOKENS_REFRESH = 'semanticTokensRefresh';
+export const FEATURE_COMPOSED_CONFIG = 'composedConfig';
 
 /** A server behaviour and the release that introduced it. */
 export interface FeatureCompat {
@@ -523,6 +524,11 @@ export const FEATURE_COMPAT: readonly FeatureCompat[] = [
         name: FEATURE_SEMANTIC_TOKENS_REFRESH,
         since: ver(0, 9, 0),
         evidence: 'v0.9.0 src/backend/outbox.rs (semantic_tokens_refresh) — new in v0.9.0, sends workspace/semanticTokens/refresh after a watched file or an open config changes, because a _target_ token type now comes from the resolved definition, and a _target_ can be in another config.',
+    },
+    {
+        name: FEATURE_COMPOSED_CONFIG,
+        since: ver(0, 10, 0),
+        evidence: 'v0.10.0 src/backend/handlers/composed_config.rs — new in v0.10.0, answers the custom request hydrust/composedConfig. It needs nothing from the client, so the server always names it.',
     },
 ];
 
